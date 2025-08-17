@@ -1,0 +1,1582 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>B1_M5_002_Les bases de calcul des cotisations sociales</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Random colors for accents, neutral background -->
+    <!-- Application Structure Plan: Ce document est structuré comme un guide interactif de formation. Une barre de progression visuelle en haut permet de suivre l'avancement. Le contenu est divisé en sections thématiques (Introduction, Salaire Brut, Salaire Brut Abattu, Cotisations Prévoyance/Mutuelle, Plafond SS, Proratisation Temps Partiel, Proratisation Absences, Proratisation Multi-employeurs, Calcul Effectif, Essentiel), chacune étant initialement verrouillée sauf la première. Pour débloquer la section suivante, l'utilisateur doit réussir un mini-quiz (environ 5 questions) associé à la section courante avec un score de 100%. Une fois toutes les sections validées, le quiz final devient accessible. Cette approche gamifiée, avec des retours visuels et des validations par mini-quiz, assure une lecture active et une compréhension approfondie avant de passer au module suivant, rendant l'apprentissage ludique et efficace. -->
+    <!-- Visualization & Content Choices: 
+        - Barre de Progression (HTML/CSS): Objectif: Informer, Engager. Des cercles colorés indiquent l'état de chaque section (verrouillée, active, complétée), offrant un feedback visuel immédiat sur l'avancement.
+        - Sections thématiques (HTML/CSS/JS - Accordions avec verrouillage): Objectif: Organiser, Informer, Guider. Les sections sont encapsulées dans des conteneurs qui gèrent leur état (verrouillé/déverrouillé) via des classes CSS (opacité, pointer-events). Les accordéons permettent de masquer/afficher le contenu.
+        - Mini-Quiz par Section (HTML/CSS/JS): Objectif: Évaluer, Renforcer. Chaque section a son propre mini-quiz. La réussite à 100% est obligatoire pour la validation. Cela force l'utilisateur à assimiler le contenu avant de progresser. Le quiz final est conditionné par la validation de toutes les sections.
+        - Texte détaillé avec mise en gras et emojis: Objectif: Informer, Engager. La mise en gras souligne les concepts clés, et les emojis ajoutent une touche visuelle et ludique.
+        - Quiz Principal (HTML/CSS/JS): Objectif: Évaluer, Renforcer. Le quiz complet est débloqué à la fin du parcours, avec des justifications détaillées pour chaque réponse, basées sur des sources réglementaires.
+        - Couleurs et Pep (Tailwind CSS): Utilisation de couleurs aléatoires pour les boutons, les bordures, les arrière-plans subtils et les icônes, rendant l'interface plus dynamique et "beau gosse".
+        - Justification: Ces choix visent à transformer un sujet réglementaire complexe en une expérience d'apprentissage interactive, structurée et motivante, sans recourir à des images ou des SVG. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F8F8F8; /* Light gray background */
+            color: #333333; /* Dark gray text */
+        }
+        .quiz-option input[type="radio"]:checked + label {
+            background-color: var(--accent-dark-color); /* Couleur foncée pour la sélection */
+            color: #FFFFFF; /* Texte blanc pour le contraste */
+            border-color: var(--accent-dark-color);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); /* Ombre pour la profondeur */
+        }
+        .quiz-option label {
+            transition: all 0.2s ease;
+        }
+        .quiz-feedback.correct {
+            background-color: #D4EDDA; /* Light green */
+            color: #155724; /* Dark green */
+        }
+        .quiz-feedback.incorrect {
+            background-color: #F8D7DA; /* Light red */
+            color: #721C24; /* Dark red */
+        }
+        .section-locked {
+            opacity: 0.5;
+            pointer-events: none;
+            filter: grayscale(80%);
+        }
+        .progress-dot {
+            width: 1.5rem;
+            height: 1.5rem;
+            border-radius: 50%;
+            background-color: #B0BEC5; /* Blue-gray 300 */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: bold;
+            color: #FFFFFF;
+            transition: background-color 0.3s ease;
+        }
+        .progress-dot.active {
+            background-color: var(--accent-dark-color);
+        }
+        .progress-dot.completed {
+            background-color: #388E3C; /* Dark green */
+        }
+        .progress-line {
+            flex-grow: 1;
+            height: 4px;
+            background-color: #CFD8DC; /* Blue-gray 200 */
+            transition: background-color 0.3s ease;
+        }
+        .progress-line.completed {
+            background-color: #388E3C; /* Dark green */
+        }
+        .highlight-update {
+            background-color: #FFF3CD; /* Light yellow background */
+            padding: 0.2em 0.4em;
+            border-radius: 0.25rem;
+            font-weight: bold;
+            color: #856404; /* Dark yellow text */
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header class="bg-gradient-to-r from-gray-800 to-gray-700 shadow-lg" style="background-image: linear-gradient(to right, var(--header-start-color), var(--header-end-color));">
+        <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8 text-white">
+            <h1 class="text-3xl font-bold tracking-tight">B1_M5_002_Les bases de calcul des cotisations sociales</h1>
+            <p class="mt-1 text-gray-200" style="color: var(--header-text-color);">Maîtrisez les bases de calcul des cotisations sociales. 🧮</p>
+        </div>
+    </header>
+
+    <main class="py-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            
+            <section id="introduction" class="mb-12 bg-white p-6 rounded-xl shadow-lg border-l-4" style="border-color: var(--accent-dark-color);">
+                <details open class="cursor-pointer">
+                    <summary class="font-bold text-xl text-gray-800 flex items-center py-2">
+                        Introduction : La Complexité des Assiettes de Calcul 🧩
+                        <span class="ml-2 text-sm font-normal" style="color: var(--accent-dark-color);">Section active</span>
+                    </summary>
+                    <div class="mt-4 text-gray-700 space-y-4">
+                        <p>Bienvenue dans ce module dédié aux <strong>bases de calcul des cotisations sociales</strong>. Les cotisations sociales se calculent selon un pourcentage appliqué sur une base. Cependant, toutes les cotisations sociales ne sont pas calculées sur une même base.</p>
+                        <p>Il est important de noter que les retenues salariales et patronales ont les mêmes assiettes de calcul.</p>
+                        <p>La complexité des calculs provient de la multitude des assiettes, parmi elles, nous pouvons retrouver :</p>
+                        <ul class="list-disc list-inside ml-4">
+                            <li>Le <strong>salaire brut</strong>.</li>
+                            <li>Le <strong>salaire brut abattu</strong>.</li>
+                            <li>Les <strong>tranches calculées en fonction du plafond de la Sécurité sociale</strong>.</li>
+                            <li>Certaines <strong>cotisations patronales</strong> (oui, des cotisations sont calculées sur des cotisations !).</li>
+                        </ul>
+                        <p>Les bases de calcul des cotisations sociales sont données par les divers organismes sociaux collecteurs desdites cotisations sociales. Ainsi, pour réaliser les bulletins de salaire, il convient de se référer au tableau des cotisations sociales à jour, en début de chaque année.</p>
+                        <div class="flex justify-center my-4">
+                            <div class="p-6 rounded-lg font-semibold text-center text-2xl" style="background-color: var(--accent-light-color); color: var(--accent-dark-color);">
+                                Maîtriser les bases de calcul pour une paie juste ! ✅
+                            </div>
+                        </div>
+                    </div>
+                </details>
+                <div class="mini-quiz-area mt-6 p-4 rounded-lg" style="background-color: var(--accent-light-color);" id="mini-quiz-introduction">
+                    <h4 class="font-bold text-lg mb-4" style="color: var(--accent-dark-color);">Mini-Quiz : Introduction 📝</h4>
+                    <div id="mini-quiz-introduction-container"></div>
+                    <button class="validate-section-btn mt-4 py-2 px-4 text-white rounded-lg font-semibold hover:opacity-90 transition hidden" style="background-color: var(--accent-dark-color);" data-section="introduction">Valider la Section ✅</button>
+                </div>
+            </section>
+
+            <!-- Global Instruction for Progression -->
+            <div class="border-l-4 p-4 mb-8" role="alert" style="background-color: var(--accent-light-color); border-color: var(--accent-dark-color); color: var(--accent-dark-color);">
+                <p class="font-bold">Comment ça marche ?</p>
+                <p>Pour progresser dans ce module, vous devez <strong>valider chaque section</strong>. Lisez attentivement le contenu, puis répondez correctement à <strong>toutes les questions du mini-quiz</strong> associé. Une fois le mini-quiz réussi à 100%, le bouton "Valider la Section" apparaîtra, débloquant ainsi la section suivante. Bonne lecture et bon quiz !</p>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="flex items-center justify-between mb-12 px-4">
+                <div class="progress-dot" id="dot-introduction">1</div>
+                <div class="progress-line" id="line-introduction"></div>
+                <div class="progress-dot" id="dot-salaire-brut">2</div>
+                <div class="progress-line" id="line-salaire-brut"></div>
+                <div class="progress-dot" id="dot-salaire-brut-abattu">3</div>
+                <div class="progress-line" id="line-salaire-brut-abattu"></div>
+                <div class="progress-dot" id="dot-cotisations-prevoyance-mutuelle">4</div>
+                <div class="progress-line" id="line-cotisations-prevoyance-mutuelle"></div>
+                <div class="progress-dot" id="dot-plafond-securite-sociale">5</div>
+                <div class="progress-line" id="line-plafond-securite-sociale"></div>
+                <div class="progress-dot" id="dot-proratisation-temps-partiel">6</div>
+                <div class="progress-line" id="line-proratisation-temps-partiel"></div>
+                <div class="progress-dot" id="dot-proratisation-absences">7</div>
+                <div class="progress-line" id="line-proratisation-absences"></div>
+                <div class="progress-dot" id="dot-proratisation-multi-employeurs">8</div>
+                <div class="progress-line" id="line-proratisation-multi-employeurs"></div>
+                <div class="progress-dot" id="dot-calcul-effectif">9</div>
+                <div class="progress-line" id="line-calcul-effectif"></div>
+                <div class="progress-dot" id="dot-essentiel-bases-calcul">10</div>
+                <div class="progress-line" id="line-essentiel-bases-calcul"></div>
+                <div class="progress-dot" id="dot-final-quiz">🏁</div>
+            </div>
+
+            <section id="salaire-brut" class="learning-section mb-12 bg-white p-6 rounded-xl shadow-lg border-l-4 border-gray-300 section-locked">
+                <details class="cursor-pointer">
+                    <summary class="font-bold text-xl text-gray-800 flex items-center py-2">
+                        Le Salaire Brut : Première Base de Calcul 💰
+                        <span class="ml-2 text-gray-500 text-sm font-normal" id="status-salaire-brut">(Verrouillée 🔒)</span>
+                    </summary>
+                    <div class="mt-4 text-gray-700 space-y-4">
+                        <p>Le <strong>salaire brut</strong> est la base de calcul la plus simple et logique pour de nombreuses cotisations. Il s'agit du montant total de la rémunération avant toute déduction.</p>
+                        <p>À partir du salaire brut, des retenues salariales seront calculées, mais également des cotisations patronales.</p>
+                        <p>Voici un extrait d'un bulletin de salaire présentant des cotisations sociales calculées sur le salaire brut :</p>
+                        <div class="overflow-x-auto my-2">
+                            <table class="min-w-full bg-white border border-gray-200 rounded-md shadow-sm text-sm">
+                                <thead>
+                                    <tr class="bg-gray-100">
+                                        <th class="py-2 px-4 border-b text-left" colspan="2">Cotisations et contributions sociales</th>
+                                        <th class="py-2 px-4 border-b text-left">Base</th>
+                                        <th class="py-2 px-4 border-b text-left">Taux salarial</th>
+                                        <th class="py-2 px-4 border-b text-left">Montant</th>
+                                        <th class="py-2 px-4 border-b text-left">Taux patronal</th>
+                                        <th class="py-2 px-4 border-b text-left">Montant</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td class="py-2 px-4 border-b" colspan="2">Ass. Maladie, maternité, invalidité, décès</td><td class="py-2 px-4 border-b">4 500,00 €</td><td class="py-2 px-4 border-b"></td><td class="py-2 px-4 border-b"></td><td class="py-2 px-4 border-b">7,0000 %</td><td class="py-2 px-4 border-b">315,00 €</td></tr>
+                                    <tr><td class="py-2 px-4 border-b" colspan="2">Contribution Solidarité Autonomie (CSA)</td><td class="py-2 px-4 border-b">4 500,00 €</td><td class="py-2 px-4 border-b"></td><td class="py-2 px-4 border-b"></td><td class="py-2 px-4 border-b">0,3000 %</td><td class="py-2 px-4 border-b">13,50 €</td></tr>
+                                    <tr><td class="py-2 px-4 border-b" colspan="2">Assurance Vieillesse déplafonnée</td><td class="py-2 px-4 border-b">4 500,00 €</td><td class="py-2 px-4 border-b">0,400 %</td><td class="py-2 px-4 border-b">18,00 €</td><td class="py-2 px-4 border-b">2,0200 %</td><td class="py-2 px-4 border-b">90,90 €</td></tr>
+                                    <tr><td class="py-2 px-4 border-b" colspan="2">Allocations familiales - taux réduit</td><td class="py-2 px-4 border-b">4 500,00 €</td><td class="py-2 px-4 border-b"></td><td class="py-2 px-4 border-b"></td><td class="py-2 px-4 border-b">3,4500 %</td><td class="py-2 px-4 border-b">155,25 €</td></tr>
+                                    <tr><td class="py-2 px-4 border-b" colspan="2">Contribution au dialogue social</td><td class="py-2 px-4 border-b">4 500,00 €</td><td class="py-2 px-4 border-b"></td><td class="py-2 px-4 border-b"></td><td class="py-2 px-4 border-b">0,0160 %</td><td class="py-2 px-4 border-b">0,72 €</td></tr>
+                                    <tr><td class="py-2 px-4 border-b" colspan="2">Accident du travail</td><td class="py-2 px-4 border-b">4 500,00 €</td><td class="py-2 px-4 border-b"></td><td class="py-2 px-4 border-b"></td><td class="py-2 px-4 border-b">1,5000 %</td><td class="py-2 px-4 border-b">67,50 €</td></tr>
+                                    <tr><td class="py-2 px-4 border-b" colspan="2">FNAL</td><td class="py-2 px-4 border-b">4 500,00 €</td><td class="py-2 px-4 border-b"></td><td class="py-2 px-4 border-b"></td><td class="py-2 px-4 border-b">0,5000 %</td><td class="py-2 px-4 border-b">22,50 €</td></tr>
+                                    <tr><td class="py-2 px-4 border-b" colspan="2">Versement mobilité</td><td class="py-2 px-4 border-b">4 500,00 €</td><td class="py-2 px-4 border-b"></td><td class="py-2 px-4 border-b"></td><td class="py-2 px-4 border-b">2,000 %</td><td class="py-2 px-4 border-b">90,00 €</td></tr>
+                                    <tr><td class="py-2 px-4 border-b" colspan="2">Assurance chômage</td><td class="py-2 px-4 border-b">4 500,00 €</td><td class="py-2 px-4 border-b"></td><td class="py-2 px-4 border-b"></td><td class="py-2 px-4 border-b">4,0500 %</td><td class="py-2 px-4 border-b">182,25 €</td></tr>
+                                    <tr><td class="py-2 px-4 border-b" colspan="2">Cotisations AGS</td><td class="py-2 px-4 border-b">4 500,00 €</td><td class="py-2 px-4 border-b"></td><td class="py-2 px-4 border-b"></td><td class="py-2 px-4 border-b">0,25 %</td><td class="py-2 px-4 border-b">11,25 €</td></tr>
+                                    <tr><td class="py-2 px-4 border-b" colspan="2">APEC</td><td class="py-2 px-4 border-b">4 500,00 €</td><td class="py-2 px-4 border-b">0,0240 %</td><td class="py-2 px-4 border-b">1,08 €</td><td class="py-2 px-4 border-b">0,0360 %</td><td class="py-2 px-4 border-b">1,62 €</td></tr>
+                                    <tr><td class="py-2 px-4 border-b" colspan="2">Participation à la formation</td><td class="py-2 px-4 border-b">4 500,00 €</td><td class="py-2 px-4 border-b"></td><td class="py-2 px-4 border-b"></td><td class="py-2 px-4 border-b">1,0000 %</td><td class="py-2 px-4 border-b">45,00 €</td></tr>
+                                    <tr><td class="py-2 px-4 border-b" colspan="2">Taxe d'apprentissage</td><td class="py-2 px-4 border-b">4 500,00 €</td><td class="py-2 px-4 border-b"></td><td class="py-2 px-4 border-b"></td><td class="py-2 px-4 border-b">0,6800 %</td><td class="py-2 px-4 border-b">30,60 €</td></tr>
+                                    <tr><td class="py-2 px-4 border-b" colspan="2">Participation à l'effort construction</td><td class="py-2 px-4 border-b">4 500,00 €</td><td class="py-2 px-4 border-b"></td><td class="py-2 px-4 border-b"></td><td class="py-2 px-4 border-b">0,4500 %</td><td class="py-2 px-4 border-b">20,25 €</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </details>
+                <div class="mini-quiz-area mt-6 p-4 rounded-lg" style="background-color: var(--accent-light-color);" id="mini-quiz-salaire-brut">
+                    <h4 class="font-bold text-lg mb-4" style="color: var(--accent-dark-color);">Mini-Quiz : Salaire Brut 📝</h4>
+                    <div id="mini-quiz-salaire-brut-container"></div>
+                    <button class="validate-section-btn mt-4 py-2 px-4 text-white rounded-lg font-semibold hover:opacity-90 transition hidden" style="background-color: var(--accent-dark-color);" data-section="salaire-brut">Valider la Section ✅</button>
+                </div>
+            </section>
+
+            <section id="salaire-brut-abattu" class="learning-section mb-12 bg-white p-6 rounded-xl shadow-lg border-l-4 border-gray-300 section-locked">
+                <details class="cursor-pointer">
+                    <summary class="font-bold text-xl text-gray-800 flex items-center py-2">
+                        Le Salaire Brut Abattu : Une Base Spécifique ✂️
+                        <span class="ml-2 text-gray-500 text-sm font-normal" id="status-salaire-brut-abattu">(Verrouillée 🔒)</span>
+                    </summary>
+                    <div class="mt-4 text-gray-700 space-y-4">
+                        <p>Les cotisations sociales salariales de la <strong>Contribution Sociale Généralisée (CSG)</strong> et de la <strong>Contribution au Remboursement de la Dette Sociale (CRDS)</strong> sont calculées sur le <strong>salaire brut abattu</strong>. Cela signifie qu'un abattement de <span class="highlight-update">1,75 %</span> est appliqué, dans la limite de 4 fois le Plafond Mensuel de la Sécurité Sociale (PMSS).</p>
+                        <p>Concrètement, ces cotisations sont calculées sur <span class="highlight-update">98,25 % du salaire brut</span>. Une fois ce calcul réalisé, il conviendra d'y ajouter les participations patronales à la mutuelle santé obligatoire et à la prévoyance (y compris l'assurance prévoyance décès cadre).</p>
+                        <p>Voici un extrait d'un bulletin de salaire montrant les cotisations calculées sur le salaire brut abattu :</p>
+                        <div class="overflow-x-auto my-2">
+                            <table class="min-w-full bg-white border border-gray-200 rounded-md shadow-sm text-sm">
+                                <thead>
+                                    <tr class="bg-gray-100">
+                                        <th class="py-2 px-4 border-b text-left" colspan="2">Éléments</th>
+                                        <th class="py-2 px-4 border-b text-left">Base</th>
+                                        <th class="py-2 px-4 border-b text-left">Taux salarial</th>
+                                        <th class="py-2 px-4 border-b text-left">Montant</th>
+                                        <th class="py-2 px-4 border-b text-left">Taux patronal</th>
+                                        <th class="py-2 px-4 border-b text-left">Montant</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td class="py-2 px-4 border-b" colspan="2">CSG déductible</td><td class="py-2 px-4 border-b">4 421,25 €</td><td class="py-2 px-4 border-b">6,8000 %</td><td class="py-2 px-4 border-b">300,65 €</td><td class="py-2 px-4 border-b"></td><td class="py-2 px-4 border-b"></td></tr>
+                                    <tr><td class="py-2 px-4 border-b" colspan="2">CSG non déductible de l'impôt sur le revenu</td><td class="py-2 px-4 border-b">4 421,25 €</td><td class="py-2 px-4 border-b">2,4000 %</td><td class="py-2 px-4 border-b">106,11 €</td><td class="py-2 px-4 border-b"></td><td class="py-2 px-4 border-b"></td></tr>
+                                    <tr><td class="py-2 px-4 border-b" colspan="2">CRDS non déductible de l'impôt sur le revenu</td><td class="py-2 px-4 border-b">4 421,25 €</td><td class="py-2 px-4 border-b">0,5000 %</td><td class="py-2 px-4 border-b">22,11 €</td><td class="py-2 px-4 border-b"></td><td class="py-2 px-4 border-b"></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </details>
+                <div class="mini-quiz-area mt-6 p-4 rounded-lg" style="background-color: var(--accent-light-color);" id="mini-quiz-salaire-brut-abattu">
+                    <h4 class="font-bold text-lg mb-4" style="color: var(--accent-dark-color);">Mini-Quiz : Salaire Brut Abattu 📝</h4>
+                    <div id="mini-quiz-salaire-brut-abattu-container"></div>
+                    <button class="validate-section-btn mt-4 py-2 px-4 text-white rounded-lg font-semibold hover:opacity-90 transition hidden" style="background-color: var(--accent-dark-color);" data-section="salaire-brut-abattu">Valider la Section ✅</button>
+                </div>
+            </section>
+
+            <section id="cotisations-prevoyance-mutuelle" class="learning-section mb-12 bg-white p-6 rounded-xl shadow-lg border-l-4 border-gray-300 section-locked">
+                <details class="cursor-pointer">
+                    <summary class="font-bold text-xl text-gray-800 flex items-center py-2">
+                        Cotisations Patronales de Prévoyance et Mutuelle Santé 🏥
+                        <span class="ml-2 text-gray-500 text-sm font-normal" id="status-cotisations-prevoyance-mutuelle">(Verrouillée 🔒)</span>
+                    </summary>
+                    <div class="mt-4 text-gray-700 space-y-4">
+                        <p>Les cotisations patronales de prévoyance et de mutuelle santé sont devenues des bases de cotisations pour le calcul de la cotisation patronale du Forfait social, mais également pour les cotisations salariales de la CSG et de la CRDS.</p>
+                        <p>La base du forfait social correspond à la somme des participations patronales à l'assurance décès cadre, à la prévoyance complémentaire et à la mutuelle santé obligatoire. Par exemple, si la participation patronale à l'assurance décès cadre est de <span class="highlight-update">57,96 €</span>, à la prévoyance complémentaire de <span class="highlight-update">30,91 €</span> et à la mutuelle de <span class="highlight-update">35,00 €</span>, la base du forfait social serait de <span class="highlight-update">57,96 € + 30,91 € + 35,00 € = 123,87 €</span>.</p>
+                        <p>Les bases de la CSG et de la CRDS correspondent au salaire brut abattu (soit 98,25 % du salaire brut), auquel il convient d'ajouter la participation patronale à l'assurance décès cadre, à la prévoyance et à la mutuelle. Par exemple, si le salaire brut abattu est de <span class="highlight-update">4 421,25 €</span> et la somme des participations patronales est de <span class="highlight-update">123,87 €</span>, la base de CSG/CRDS sera de <span class="highlight-update">4 421,25 € + 123,87 € = 4 545,12 €</span>.</p>
+                        <div class="overflow-x-auto my-2">
+                            <table class="min-w-full bg-white border border-gray-200 rounded-md shadow-sm text-sm">
+                                <thead>
+                                    <tr class="bg-gray-100">
+                                        <th class="py-2 px-4 border-b text-left" colspan="2">Cotisations et contributions sociales</th>
+                                        <th class="py-2 px-4 border-b text-left">Base</th>
+                                        <th class="py-2 px-4 border-b text-left">Taux salarial</th>
+                                        <th class="py-2 px-4 border-b text-left">Montant</th>
+                                        <th class="py-2 px-4 border-b text-left">Taux patronal</th>
+                                        <th class="py-2 px-4 border-b text-left">Montant</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td class="py-2 px-4 border-b" colspan="2">Forfait social prévoyance</td><td class="py-2 px-4 border-b">123,87 €</td><td class="py-2 px-4 border-b"></td><td class="py-2 px-4 border-b"></td><td class="py-2 px-4 border-b">8,0000 %</td><td class="py-2 px-4 border-b">9,91 €</td></tr>
+                                    <tr><td class="py-2 px-4 border-b" colspan="2">CSG déductible</td><td class="py-2 px-4 border-b">4 545,12 €</td><td class="py-2 px-4 border-b">6,8000 %</td><td class="py-2 px-4 border-b">309,07 €</td><td class="py-2 px-4 border-b"></td><td class="py-2 px-4 border-b"></td></tr>
+                                    <tr><td class="py-2 px-4 border-b" colspan="2">CSG non déductible de l'impôt sur le revenu</td><td class="py-2 px-4 border-b">4 545,12 €</td><td class="py-2 px-4 border-b">2,4000 %</td><td class="py-2 px-4 border-b">109,08 €</td><td class="py-2 px-4 border-b"></td><td class="py-2 px-4 border-b"></td></tr>
+                                    <tr><td class="py-2 px-4 border-b" colspan="2">CRDS non déductible de l'impôt sur le revenu</td><td class="py-2 px-4 border-b">4 545,12 €</td><td class="py-2 px-4 border-b">0,5000 %</td><td class="py-2 px-4 border-b">22,73 €</td><td class="py-2 px-4 border-b"></td><td class="py-2 px-4 border-b"></td></tr>
+                                    <tr><td class="py-2 px-4 border-b" colspan="2">Assurance décès cadre</td><td class="py-2 px-4 border-b">3 864,00 €</td><td class="py-2 px-4 border-b"></td><td class="py-2 px-4 border-b"></td><td class="py-2 px-4 border-b">1,5000 %</td><td class="py-2 px-4 border-b">57,96 €</td></tr>
+                                    <tr><td class="py-2 px-4 border-b" colspan="2">Prévoyance complémentaire</td><td class="py-2 px-4 border-b">3 864,00 €</td><td class="py-2 px-4 border-b">0,7500 %</td><td class="py-2 px-4 border-b">28,98 €</td><td class="py-2 px-4 border-b">0,8000 %</td><td class="py-2 px-4 border-b">30,91 €</td></tr>
+                                    <tr><td class="py-2 px-4 border-b" colspan="2">Mutuelle santé obligatoire</td><td class="py-2 px-4 border-b">70,00 €</td><td class="py-2 px-4 border-b">50,0000 %</td><td class="py-2 px-4 border-b">35,00 €</td><td class="py-2 px-4 border-b">50,0000 %</td><td class="py-2 px-4 border-b">35,00 €</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </details>
+                <div class="mini-quiz-area mt-6 p-4 rounded-lg" style="background-color: var(--accent-light-color);" id="mini-quiz-cotisations-prevoyance-mutuelle">
+                    <h4 class="font-bold text-lg mb-4" style="color: var(--accent-dark-color);">Mini-Quiz : Cotisations Prévoyance/Mutuelle 📝</h4>
+                    <div id="mini-quiz-cotisations-prevoyance-mutuelle-container"></div>
+                    <button class="validate-section-btn mt-4 py-2 px-4 text-white rounded-lg font-semibold hover:opacity-90 transition hidden" style="background-color: var(--accent-dark-color);" data-section="cotisations-prevoyance-mutuelle">Valider la Section ✅</button>
+                </div>
+            </section>
+
+            <section id="plafond-securite-sociale" class="learning-section mb-12 bg-white p-6 rounded-xl shadow-lg border-l-4 border-gray-300 section-locked">
+                <details class="cursor-pointer">
+                    <summary class="font-bold text-xl text-gray-800 flex items-center py-2">
+                        Les Tranches et le Plafond de la Sécurité Sociale 📈
+                        <span class="ml-2 text-gray-500 text-sm font-normal" id="status-plafond-securite-sociale">(Verrouillée 🔒)</span>
+                    </summary>
+                    <div class="mt-4 text-gray-700 space-y-4">
+                        <h3 class="font-semibold text-lg">A. Le Plafond de la Sécurité Sociale (PSS) :</h3>
+                        <p>Le <strong>Plafond de la Sécurité Sociale (PSS)</strong> est le montant maximum en euros des rémunérations mensuelles ou gains à prendre en compte pour le calcul de certaines cotisations. Il est réévalué le <span class="highlight-update">1er janvier de chaque année</span> en fonction du salaire national moyen (<a href="https://www.urssaf.fr/portail/home/outils-documentation/taux-baremes/plafonds-securite-sociale.html" target="_blank" class="text-blue-600 hover:underline">Source : URSSAF</a>).</p>
+                        <p>Certaines assiettes de cotisation sont limitées au PSS. C'est le cas par exemple de l'assurance vieillesse dont une cotisation et les droits à retraite sont basés sur la tranche A (ou T1) donc sur la rémunération inférieure à <span class="highlight-update">3 864 € en 2024</span>.</p>
+                        <p>Ainsi, si le salaire brut est supérieur au PSS, pour calculer la cotisation basée sur le PSS, il conviendra de s'arrêter au PSS. Il s'agit ainsi de la limite au-delà de laquelle nous ne pouvons pas calculer une cotisation sociale.</p>
+                        <p>Le plafond mensuel peut être ajusté en fonction de la périodicité de paie et devra être réduit à due proportion du nombre de jours de la période pendant laquelle les salariés sont employés.</p>
+                        <p>Le tableau suivant présente les divers plafonds applicables en 2024 :</p>
+                        <div class="overflow-x-auto my-2">
+                            <table class="min-w-full bg-white border border-gray-200 rounded-md shadow-sm text-sm">
+                                <thead>
+                                    <tr class="bg-gray-100">
+                                        <th class="py-2 px-4 border-b text-left">Période</th>
+                                        <th class="py-2 px-4 border-b text-left">2024</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td class="py-2 px-4 border-b">Année</td><td class="py-2 px-4 border-b">46 368 €</td></tr>
+                                    <tr><td class="py-2 px-4 border-b">Trimestre</td><td class="py-2 px-4 border-b">11 592 €</td></tr>
+                                    <tr><td class="py-2 px-4 border-b">Mois</td><td class="py-2 px-4 border-b">3 864 €</td></tr>
+                                    <tr><td class="py-2 px-4 border-b">Quinzaine</td><td class="py-2 px-4 border-b">1 932 €</td></tr>
+                                    <tr><td class="py-2 px-4 border-b">Semaine</td><td class="py-2 px-4 border-b">892 €</td></tr>
+                                    <tr><td class="py-2 px-4 border-b">Jour</td><td class="py-2 px-4 border-b">213 €</td></tr>
+                                    <tr><td class="py-2 px-4 border-b">Heure</td><td class="py-2 px-4 border-b">29 €</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p class="italic mt-2">Source : <a href="https://www.urssaf.fr/portail/home/outils-documentation/taux-baremes/plafonds-securite-sociale.html" target="_blank" class="text-blue-600 hover:underline">URSSAF</a></p>
+
+                        <h3 class="font-semibold text-lg mt-4">B. Les autres tranches :</h3>
+                        <p>Si certaines cotisations sont plafonnées dans leur calcul à la tranche A (ou T1), d'autres cotisations ne seront calculées que sur le montant dépassant la tranche 1. Il s'agit notamment des cotisations retraite.</p>
+                        <p>Pour les cotisations retraite des salariés non cadres et cadres, les bulletins de salaire utilisent la tranche 1 (identique à la tranche A) et la tranche 2 lorsque le salaire est supérieur au plafond de la sécurité sociale :</p>
+                        <div class="overflow-x-auto my-2">
+                            <table class="min-w-full bg-white border border-gray-200 rounded-md shadow-sm text-sm">
+                                <thead>
+                                    <tr class="bg-gray-100">
+                                        <th class="py-2 px-4 border-b text-left">Tranche</th>
+                                        <th class="py-2 px-4 border-b text-left">Maximum</th>
+                                        <th class="py-2 px-4 border-b text-left">Borne de à</th>
+                                        <th class="py-2 px-4 border-b text-left">Montant tranche</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td class="py-2 px-4 border-b">TA/T1</td><td class="py-2 px-4 border-b">1 x PSS</td><td class="py-2 px-4 border-b">3 864 €</td><td class="py-2 px-4 border-b">3 864 €</td></tr>
+                                    <tr><td class="py-2 px-4 border-b">T2</td><td class="py-2 px-4 border-b">8 x PSS</td><td class="py-2 px-4 border-b">30 912 €</td><td class="py-2 px-4 border-b">27 048 €</td></tr>
+                                    <tr><td class="py-2 px-4 border-b">TB</td><td class="py-2 px-4 border-b">4 x PSS</td><td class="py-2 px-4 border-b">15 456 €</td><td class="py-2 px-4 border-b">11 592 €</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p class="italic mt-2">À noter : les tranches A et B concernent les cotisations URSSAF, Prévoyance et APEC car plafonnées à 4 PSS. Les tranches 1 et 2 concernent les cotisations AGIRC-ARRCO (cadre et non cadre).</p>
+                        <p>Si le salaire brut du salarié est supérieur à la tranche 1/A, il faudra répartir son salaire sur les deux tranches.</p>
+                    </div>
+                </details>
+                <div class="mini-quiz-area mt-6 p-4 rounded-lg" style="background-color: var(--accent-light-color);" id="mini-quiz-plafond-securite-sociale">
+                    <h4 class="font-bold text-lg mb-4" style="color: var(--accent-dark-color);">Mini-Quiz : Plafond SS et Tranches 📝</h4>
+                    <div id="mini-quiz-plafond-securite-sociale-container"></div>
+                    <button class="validate-section-btn mt-4 py-2 px-4 text-white rounded-lg font-semibold hover:opacity-90 transition hidden" style="background-color: var(--accent-dark-color);" data-section="plafond-securite-sociale">Valider la Section ✅</button>
+                </div>
+            </section>
+
+            <section id="proratisation-temps-partiel" class="learning-section mb-12 bg-white p-6 rounded-xl shadow-lg border-l-4 border-gray-300 section-locked">
+                <details class="cursor-pointer">
+                    <summary class="font-bold text-xl text-gray-800 flex items-center py-2">
+                        La Proratisation du Plafond de la Sécurité Sociale (Temps Partiel) ⏰
+                        <span class="ml-2 text-gray-500 text-sm font-normal" id="status-proratisation-temps-partiel">(Verrouillée 🔒)</span>
+                    </summary>
+                    <div class="mt-4 text-gray-700 space-y-4">
+                        <p>Le plafond mensuel de la Sécurité Sociale (PMSS) est la référence à retenir. Ce dernier pourra être ajusté en fonction de la périodicité de paie et devra être réduit à due proportion du nombre de jours de la période pendant laquelle les salariés sont employés.</p>
+                        <h3 class="font-semibold text-lg mt-4">Texte légal :</h3>
+                        <p>Le <a href="https://www.legifrance.gouv.fr/loda/id/JORFTEXT000034720970/" target="_blank" class="text-blue-600 hover:underline">décret n° 2017-858 en date du 9 mai 2017</a> dispose que pour les salariés à temps partiel, « l'employeur est en droit de corriger le plafond, sans pouvoir augmenter sa valeur mensuelle, à due proportion de la durée de travail inscrite à leur contrat de travail au titre de la période où ils sont présents dans l'entreprise, majorée du nombre d'heures complémentaires (...) effectuées au cours de la période mentionnée aux deux premiers alinéas, rapportée à celle correspondant à la plus courte des durées mentionnées au 1º de l'article L. 3123-1 du Code du travail [à savoir la durée légale du travail ou, à la durée du travail fixée conventionnellement pour la branche ou l'entreprise ou à la durée du travail applicable dans l'établissement]. »</p>
+                        <h3 class="font-semibold text-lg mt-4">Formule de calcul :</h3>
+                        <p>La formule de calcul permettant de déterminer le plafond applicable à un salarié à temps partiel est la suivante :</p>
+                        <p class="text-center text-xl font-mono my-4">PSS temps partiel = PSS mensuel $\times \frac{\text{Durée contractuelle du travail + heures complémentaires}}{\text{Durée légale du travail ou conventionnelle si elle est inférieure}}$</p>
+                        <p class="italic">Chacune des tranches est modifiée en conséquence.</p>
+                        <h3 class="font-semibold text-lg mt-4">Exemples :</h3>
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <p><strong>Exemple 1 : Salarié à temps partiel de 24 heures hebdomadaires.</strong></p>
+                            <p>Son horaire mensuel moyen est de 104 heures (24 h/semaine $\times$ 52 semaines / 12 mois).</p>
+                            <p>PSS temps partiel = <span class="highlight-update">3 864 € / 151,67 h $\times$ 104 h = 2 649,54 €</span>.</p>
+                        </div>
+                        <div class="bg-gray-50 p-4 rounded-lg mt-2">
+                            <p><strong>Exemple 2 : Salarié travaillant 20 heures hebdomadaires.</strong></p>
+                            <p>Horaire mensuel moyen = <span class="highlight-update">20 h $\times$ 52 semaines / 12 mois = 86,67 heures</span>.</p>
+                            <p>PSS temps partiel = <span class="highlight-update">3 864 € / 151,67 h $\times$ 86,67 h = 2 208,07 €</span>.</p>
+                        </div>
+                        <div class="bg-gray-50 p-4 rounded-lg mt-2">
+                            <p><strong>Exemple 3 : Salarié travaillant 24 heures par semaine et ayant effectué 5 heures complémentaires dans le mois de paie.</strong></p>
+                            <p>Horaire mensuel moyen = <span class="highlight-update">24 h $\times$ 52 semaines / 12 mois = 104 heures</span>.</p>
+                            <p>PSS temps partiel = <span class="highlight-update">(3 864 € / 151,67 h) $\times$ (104 h + 5 h) = 2 776,92 €</span>.</p>
+                        </div>
+                    </div>
+                </details>
+                <div class="mini-quiz-area mt-6 p-4 rounded-lg" style="background-color: var(--accent-light-color);" id="mini-quiz-proratisation-temps-partiel">
+                    <h4 class="font-bold text-lg mb-4" style="color: var(--accent-dark-color);">Mini-Quiz : Proratisation Temps Partiel 📝</h4>
+                    <div id="mini-quiz-proratisation-temps-partiel-container"></div>
+                    <button class="validate-section-btn mt-4 py-2 px-4 text-white rounded-lg font-semibold hover:opacity-90 transition hidden" style="background-color: var(--accent-dark-color);" data-section="proratisation-temps-partiel">Valider la Section ✅</button>
+                </div>
+            </section>
+
+            <section id="proratisation-absences" class="learning-section mb-12 bg-white p-6 rounded-xl shadow-lg border-l-4 border-gray-300 section-locked">
+                <details class="cursor-pointer">
+                    <summary class="font-bold text-xl text-gray-800 flex items-center py-2">
+                        La Proratisation du Plafond de la Sécurité Sociale (Absences) 🗓️
+                        <span class="ml-2 text-gray-500 text-sm font-normal" id="status-proratisation-absences">(Verrouillée 🔒)</span>
+                    </summary>
+                    <div class="mt-4 text-gray-700 space-y-4">
+                        <p>Le plafond mensuel de la Sécurité Sociale peut également être réduit pour tenir compte de certaines absences. Le <a href="https://www.legifrance.gouv.fr/loda/id/JORFTEXT000034720970/" target="_blank" class="text-blue-600 hover:underline">décret n° 2017-858 en date du 9 mai 2017</a> dispose que le plafond est réduit pour :</p>
+                        <ul class="list-disc list-inside ml-4">
+                            <li>Les périodes d'activités partielles indemnisées.</li>
+                            <li>Les absences pour congés payés dont les indemnités sont versées par une caisse de congés payés.</li>
+                            <li>Toute absence non rémunérée qui ne donne pas lieu à maintien, en tout ou partie, du salaire par l'employeur ou par un tiers, y compris si cette absence ne couvre pas l'intégralité d'une période de paie.</li>
+                        </ul>
+                        <p>Cela inclut notamment les cas où :</p>
+                        <ul class="list-disc list-inside ml-4">
+                            <li>Le salarié entre ou sort en cours de mois.</li>
+                            <li>Le salarié est absent pour congés payés et ce n'est pas l'entreprise qui rémunère les congés payés, mais une caisse de congés payés.</li>
+                        </ul>
+                        <h3 class="font-semibold text-lg mt-4">Formule de calcul :</h3>
+                        <p>Le PSS en cas d'absence non rémunérée se calcule ainsi :</p>
+                        <p class="text-center text-xl font-mono my-4">PSS absence non rémunérées = PSS mensuel $\times \frac{\text{Nombre de jours calendaires de présence}}{\text{Jours calendaires réels du mois}}$</p>
+                        <h3 class="font-semibold text-lg mt-4">Exemple :</h3>
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <p>Un salarié commence à travailler dans l'entreprise le 15 mars N. Le mois de mars compte 31 jours. Le salarié est présent 17 jours (du 15 au 31 mars).</p>
+                            <p>Le PSS correspondant = <span class="highlight-update">3 864 € $\times$ 17 / 31 = 2 118,97 €</span>.</p>
+                        </div>
+                        <p class="italic mt-4"><strong>Attention :</strong> Les absences inférieures à la journée (exemple : demi-journée de grève, heure d'absence non rémunérée) ne donnent pas lieu à réduction du plafond.</p>
+                    </div>
+                </details>
+                <div class="mini-quiz-area mt-6 p-4 rounded-lg" style="background-color: var(--accent-light-color);" id="mini-quiz-proratisation-absences">
+                    <h4 class="font-bold text-lg mb-4" style="color: var(--accent-dark-color);">Mini-Quiz : Proratisation Absences 📝</h4>
+                    <div id="mini-quiz-proratisation-absences-container"></div>
+                    <button class="validate-section-btn mt-4 py-2 px-4 text-white rounded-lg font-semibold hover:opacity-90 transition hidden" style="background-color: var(--accent-dark-color);" data-section="proratisation-absences">Valider la Section ✅</button>
+                </div>
+            </section>
+
+            <section id="proratisation-multi-employeurs" class="learning-section mb-12 bg-white p-6 rounded-xl shadow-lg border-l-4 border-gray-300 section-locked">
+                <details class="cursor-pointer">
+                    <summary class="font-bold text-xl text-gray-800 flex items-center py-2">
+                        La Proratisation du Plafond de la Sécurité Sociale (Multi-employeurs) 🧑‍💼🧑‍💼
+                        <span class="ml-2 text-gray-500 text-sm font-normal" id="status-proratisation-multi-employeurs">(Verrouillée 🔒)</span>
+                    </summary>
+                    <div class="mt-4 text-gray-700 space-y-4">
+                        <p>Lorsqu'un salarié a plusieurs employeurs, le plafond mensuel de la Sécurité Sociale peut être proratisé pour être réparti entre les différents employeurs. Cela suppose que l'employeur ait connaissance de la rémunération du salarié dans les autres entreprises.</p>
+                        <h3 class="font-semibold text-lg mt-4">Méthode 1 : Prorata des salaires perçus :</h3>
+                        <p>Dans ce cas, l'employeur proratisera le plafond en fonction de tous les salaires perçus par le salarié de ses autres employeurs. La formule à appliquer est la suivante :</p>
+                        <p class="text-center text-xl font-mono my-4">PSS multi-employeurs = PSS mensuel $\times \frac{\text{Salaire brut mensuel versé par l'employeur}}{\text{Somme des salaires bruts mensuels perçus par le salarié}}$</p>
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <p><strong>Exemple :</strong> M. MULTI travaille 10 heures hebdomadaires dans notre entreprise pour une rémunération brute mensuelle de 607,00 €. Il travaille également 12 heures hebdomadaires dans une autre entreprise pour 676,00 €, et 13 heures hebdomadaires pour un 3ème employeur pour 733,00 €.</p>
+                            <p>Somme des salaires bruts mensuels = 607,00 € + 676,00 € + 733,00 € = 2 016,00 €.</p>
+                            <p>PSS pour notre entreprise = <span class="highlight-update">3 864 € $\times$ 607,00 € / 2 016,00 € = 1 163,42 €</span>.</p>
+                        </div>
+
+                        <h3 class="font-semibold text-lg mt-4">Méthode 2 : Considérer le salarié à temps plein (si informations manquantes) :</h3>
+                        <p>Si l'employeur ne veut pas ou ne peut pas appliquer la première règle (notamment en raison de la non-divulgation par le salarié de ses autres rémunérations), il pourra considérer le salarié comme étant à temps plein. La formule suivante est alors à appliquer :</p>
+                        <p class="text-center text-xl font-mono my-4">PSS multi-employeurs = PSS mensuel $\times \frac{\text{Salaire brut mensuel versé par l'employeur}}{\text{Salaire équivalent temps plein}}$</p>
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <p><strong>Exemple (suite de M. MULTI) :</strong> M. MULTI travaille 10 heures hebdomadaires dans notre entreprise pour une rémunération brute mensuelle de 607,00 €.</p>
+                            <p>Horaire mensuel moyen = 10 h $\times$ 52 / 12 = 43,33 heures.</p>
+                            <p>Taux horaire = 607,00 € / 43,33 h = 14,00 €.</p>
+                            <p>Salaire équivalent temps plein = 14,00 € $\times$ 151,67 h = 2 123,38 €.</p>
+                            <p>PSS pour notre entreprise = <span class="highlight-update">3 864 € $\times$ 607,00 € / 2 123,38 € = 1 104,58 €</span>.</p>
+                        </div>
+                    </div>
+                </details>
+                <div class="mini-quiz-area mt-6 p-4 rounded-lg" style="background-color: var(--accent-light-color);" id="mini-quiz-proratisation-multi-employeurs">
+                    <h4 class="font-bold text-lg mb-4" style="color: var(--accent-dark-color);">Mini-Quiz : Proratisation Multi-employeurs 📝</h4>
+                    <div id="mini-quiz-proratisation-multi-employeurs-container"></div>
+                    <button class="validate-section-btn mt-4 py-2 px-4 text-white rounded-lg font-semibold hover:opacity-90 transition hidden" style="background-color: var(--accent-dark-color);" data-section="proratisation-multi-employeurs">Valider la Section ✅</button>
+                </div>
+            </section>
+
+            <section id="calcul-effectif" class="learning-section mb-12 bg-white p-6 rounded-xl shadow-lg border-l-4 border-gray-300 section-locked">
+                <details class="cursor-pointer">
+                    <summary class="font-bold text-xl text-gray-800 flex items-center py-2">
+                        Le Calcul de l'Effectif Salarié de l'Entreprise 🧑‍🤝‍🧑
+                        <span class="ml-2 text-gray-500 text-sm font-normal" id="status-calcul-effectif">(Verrouillée 🔒)</span>
+                    </summary>
+                    <div class="mt-4 text-gray-700 space-y-4">
+                        <h3 class="font-semibold text-lg">A. Introduction :</h3>
+                        <p>Le calcul de l'effectif de l'entreprise est crucial car il détermine son assujettissement à certaines cotisations et son éligibilité à certaines réductions de cotisations sociales. La méthode de calcul est celle de l'**effectif annuel moyen** selon la sécurité sociale (<a href="https://www.urssaf.fr/portail/home/employeur/calculer-les-cotisations/leffectif.html" target="_blank" class="text-blue-600 hover:underline">Source : URSSAF</a>).</p>
+                        <h3 class="font-semibold text-lg mt-4">B. Incidence de l'effectif sur les cotisations :</h3>
+                        <p>Certaines cotisations, taxes ou allègements dépendent de l'effectif salarié de l'entreprise, par exemple :</p>
+                        <ul class="list-disc list-inside ml-4">
+                            <li>La cotisation FNAL (Fonds National d'Aide au Logement).</li>
+                            <li>Le versement mobilité.</li>
+                            <li>L'allègement de cotisations URSSAF patronales (ex-Fillon).</li>
+                            <li>La déduction patronale TEPA de 1,50 €.</li>
+                        </ul>
+                        <h3 class="font-semibold text-lg mt-4">C. Salariés exclus du décompte d'effectif :</h3>
+                        <p>Les salariés pris en compte pour le calcul de l'effectif annuel moyen sont les titulaires d'un contrat de travail et les salariés du secteur public relevant du régime d'assurance chômage. Sont exclus :</p>
+                        <ul class="list-disc list-inside ml-4">
+                            <li>Salariés en CDD et travailleurs temporaires embauchés pour remplacer un salarié absent.</li>
+                            <li>Volontaires en service civique.</li>
+                            <li>Salariés en alternance (contrat d'apprentissage ou de professionnalisation), sauf pour la tarification AT/MP.</li>
+                            <li>Salariés en Contrat Initiative-Emploi (CUI-CIE) ou Contrat d'Accompagnement dans l'Emploi (CAE), sauf pour les instances représentatives du personnel.</li>
+                            <li>Salariés français expatriés sans affiliation au régime français de sécurité sociale.</li>
+                        </ul>
+                        <h3 class="font-semibold text-lg mt-4">D. Règles de calcul de l'effectif :</h3>
+                        <p>Pour calculer l'effectif annuel moyen, il faut d'abord calculer la moyenne des effectifs déterminés chaque mois :</p>
+                        <p class="text-center text-xl font-mono my-4">Effectif moyen = $\frac{\text{Somme des effectifs mensuels de l'ensemble des établissements}}{\text{12 mois}}$</p>
+                        <p>Cette moyenne se calcule sans tenir compte des mois où aucun salarié n'est présent. Le calcul se fait tous établissements d'une société confondus.</p>
+                        <p>Pour le calcul de l'effectif mensuel, il faut tenir compte de tous les salariés titulaires d'un contrat de travail présents ou en suspension de contrat (maladie, congés de maternité, etc.).</p>
+                        <p class="font-bold mt-4">Comptent pour une unité :</p>
+                        <ul class="list-disc list-inside ml-4">
+                            <li>Les salariés en Contrat à Durée Indéterminée (CDI) à temps plein.</li>
+                            <li>Les salariés en CDI à temps plein dont le contrat est suspendu.</li>
+                            <li>Les travailleurs à domicile.</li>
+                            <li>Les salariés en forfait jours, quelle que soit la durée de leur forfait.</li>
+                        </ul>
+                        <p class="font-bold mt-4">Unités à proratiser :</p>
+                        <ul class="list-disc list-inside ml-4">
+                            <li>Les salariés à temps partiel sont pris en compte au prorata de leur présence = <span class="highlight-update">1 $\times$ temps de présence hebdomadaire / 35 heures</span>.</li>
+                            <li>Les salariés dont le mois n'est pas complet (entrée/sortie) sont décomptés proportionnellement au nombre de jours calendaires de présence.</li>
+                        </ul>
+                        <h3 class="font-semibold text-lg mt-4">Exemple :</h3>
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <p>En N-1, l'entreprise compte :</p>
+                            <ul class="list-disc list-inside ml-4">
+                                <li>10 salariés en CDI temps plein.</li>
+                                <li>1 salarié en forfait jours de 216 jours.</li>
+                                <li>2 salariés en temps partiel en CDI : le premier à 24 heures hebdomadaires et le second à 18 heures.</li>
+                                <li>1 salarié à temps partiel à 24 heures hebdomadaires embauché le 1er juillet N-1.</li>
+                            </ul>
+                            <div class="overflow-x-auto my-2">
+                                <table class="min-w-full bg-white border border-gray-200 rounded-md shadow-sm text-sm">
+                                    <thead>
+                                        <tr class="bg-gray-100">
+                                            <th class="py-2 px-4 border-b text-left">État des salariés</th>
+                                            <th class="py-2 px-4 border-b text-left">Unités</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr><td class="py-2 px-4 border-b">10 salariés en CDI temps plein</td><td class="py-2 px-4 border-b">10,00</td></tr>
+                                        <tr><td class="py-2 px-4 border-b">1 salarié en forfait jour de 216 jours</td><td class="py-2 px-4 border-b">1,00</td></tr>
+                                        <tr><td class="py-2 px-4 border-b">1 salarié temps partiel CDI 24 h</td><td class="py-2 px-4 border-b">1 $\times$ 24 / 35 = 0,69</td></tr>
+                                        <tr><td class="py-2 px-4 border-b">1 salarié temps partiel CDI 18 h</td><td class="py-2 px-4 border-b">1 $\times$ 18 / 35 = 0,51</td></tr>
+                                        <tr><td class="py-2 px-4 border-b">1 salarié à temps partiel 24 h (6 mois)</td><td class="py-2 px-4 border-b">(1 $\times$ 24 / 35) $\times$ (6 / 12) = 0,34</td></tr>
+                                        <tr><td class="py-2 px-4 border-b"><strong>EFFECTIF MOYEN TOTAL</strong></td><td class="py-2 px-4 border-b"><strong>12,54</strong></td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </details>
+                <div class="mini-quiz-area mt-6 p-4 rounded-lg" style="background-color: var(--accent-light-color);" id="mini-quiz-calcul-effectif">
+                    <h4 class="font-bold text-lg mb-4" style="color: var(--accent-dark-color);">Mini-Quiz : Calcul de l'Effectif 📝</h4>
+                    <div id="mini-quiz-calcul-effectif-container"></div>
+                    <button class="validate-section-btn mt-4 py-2 px-4 text-white rounded-lg font-semibold hover:opacity-90 transition hidden" style="background-color: var(--accent-dark-color);" data-section="calcul-effectif">Valider la Section ✅</button>
+                </div>
+            </section>
+
+            <section id="essentiel-bases-calcul" class="learning-section mb-12 bg-white p-6 rounded-xl shadow-lg border-l-4 border-gray-300 section-locked">
+                <details class="cursor-pointer">
+                    <summary class="font-bold text-xl text-gray-800 flex items-center py-2">
+                        Essentiel : Les Points Clés des Bases de Calcul ✔️
+                        <span class="ml-2 text-gray-500 text-sm font-normal" id="status-essentiel-bases-calcul">(Verrouillée 🔒)</span>
+                    </summary>
+                    <div class="mt-4 text-gray-700 space-y-4">
+                        <h3 class="font-semibold text-lg">Diversité des assiettes de calcul :</h3>
+                        <ul class="list-disc list-inside ml-4">
+                            <li>Les cotisations sociales ne sont pas toutes calculées sur la même base.</li>
+                            <li>Les principales bases sont le <strong>salaire brut</strong>, le <strong>salaire brut abattu</strong>, et les <strong>tranches du plafond de la Sécurité sociale</strong>.</li>
+                        </ul>
+
+                        <h3 class="font-semibold text-lg mt-4">Salaire Brut Abattu :</h3>
+                        <ul class="list-disc list-inside ml-4">
+                            <li>La CSG et la CRDS sont calculées sur le salaire brut abattu de <span class="highlight-update">1,75 %</span> (soit 98,25 % du brut), dans la limite de 4 PMSS.</li>
+                            <li>Les participations patronales à la mutuelle et prévoyance s'ajoutent à cette base.</li>
+                        </ul>
+
+                        <h3 class="font-semibold text-lg mt-4">Plafond de la Sécurité Sociale (PSS) :</h3>
+                        <ul class="list-disc list-inside ml-4">
+                            <li>Le PSS est le montant maximum des rémunérations pris en compte pour certaines cotisations (ex: assurance vieillesse plafonnée).</li>
+                            <li>Il est réévalué chaque <span class="highlight-update">1er janvier</span>.</li>
+                            <li>Les tranches (T1/TA, T2/TB) définissent les parties du salaire soumises à différentes cotisations.</li>
+                        </ul>
+
+                        <h3 class="font-semibold text-lg mt-4">Proratisation du PSS :</h3>
+                        <ul class="list-disc list-inside ml-4">
+                            <li>Le PSS est proratisé pour les salariés à <strong>temps partiel</strong>, en cas d'<strong>absences non rémunérées</strong>, ou en cas de <strong>multi-employeurs</strong>.</li>
+                            <li>Formules spécifiques s'appliquent pour chaque cas.</li>
+                        </ul>
+
+                        <h3 class="font-semibold text-lg mt-4">Calcul de l'Effectif Salarié :</h3>
+                        <ul class="list-disc list-inside ml-4">
+                            <li>L'effectif annuel moyen détermine l'assujettissement à certaines cotisations et l'éligibilité à des réductions.</li>
+                            <li>Certains salariés (CDD de remplacement, service civique, alternants) sont exclus du décompte général.</li>
+                            <li>Les salariés à temps plein comptent pour une unité ; les temps partiels et entrées/sorties en cours de mois sont proratisés.</li>
+                        </ul>
+                    </div>
+                </details>
+                <div class="mini-quiz-area mt-6 p-4 rounded-lg" style="background-color: var(--accent-light-color);" id="mini-quiz-essentiel-bases-calcul">
+                    <h4 class="font-bold text-lg mb-4" style="color: var(--accent-dark-color);">Mini-Quiz : Essentiel Bases de Calcul 📝</h4>
+                    <div id="mini-quiz-essentiel-bases-calcul-container"></div>
+                    <button class="validate-section-btn mt-4 py-2 px-4 text-white rounded-lg font-semibold hover:opacity-90 transition hidden" style="background-color: var(--accent-dark-color);" data-section="essentiel-bases-calcul">Valider la Section ✅</button>
+                </div>
+            </section>
+
+            <section id="final-quiz-section" class="mt-16 bg-white p-6 rounded-xl shadow-lg border-l-4 border-gray-300 section-locked">
+                <h2 class="text-2xl font-bold text-gray-800 text-center mb-8">Quiz Final sur les Bases de Calcul des Cotisations Sociales 🎓</h2>
+                <p class="mt-2 text-lg text-gray-600 text-center mb-8" id="final-quiz-intro">Mettez vos connaissances à l'épreuve ! Répondez aux questions et découvrez les <strong>justifications détaillées</strong> pour chaque bonne réponse, comme un vrai expert. 💡</p>
+                
+                <div id="quiz-container" class="hidden">
+                    <h3 id="quiz-question" class="text-xl font-semibold text-gray-800 mb-4"></h3>
+                    <div id="quiz-options" class="space-y-3 mb-6">
+                        <!-- Options will be dynamically loaded here -->
+                    </div>
+                    <div id="quiz-feedback" class="p-4 rounded-lg text-sm hidden">
+                        <!-- Feedback will be displayed here -->
+                    </div>
+                    <div class="mt-4 p-4 bg-gray-50 rounded-lg text-sm text-gray-700 hidden">
+                        <h4 class="font-bold mb-2">Explication Détaillée 🧐</h4>
+                        <p id="explanation-text"></p>
+                    </div>
+                    <div class="mt-6 flex justify-between">
+                        <button id="submit-answer" class="py-2 px-4 text-white rounded-lg font-semibold hover:opacity-90 transition" style="background-color: var(--accent-dark-color);">Valider la réponse ✅</button>
+                        <button id="next-question" class="py-2 px-4 bg-gray-300 text-gray-800 rounded-lg font-semibold hover:bg-gray-400 transition hidden">Question suivante ➡️</button>
+                    </div>
+                </div>
+                <div id="start-final-quiz-container" class="text-center">
+                    <button id="start-final-quiz-btn" class="py-3 px-6 text-white rounded-lg font-bold text-lg hover:opacity-90 transition" style="background-color: var(--accent-dark-color);">Démarrer le Quiz Final ! 🚀</button>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <footer class="bg-gradient-to-r from-gray-800 to-gray-700 mt-16" style="background-image: linear-gradient(to right, var(--header-start-color), var(--header-end-color));">
+        <div class="max-w-7xl mx-auto py-4 px-4 sm:px-6 lg:px-8 text-center text-sm text-gray-200" style="color: var(--header-text-color);">
+            <p>Créé par Mathilde Martine PAISLEY L'Enervante, Enervante💪🏾</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Function to generate random colors
+            function getRandomColor() {
+                const colors = [
+                    { headerStart: '#4CAF50', headerEnd: '#8BC34A', headerText: '#DCEDC8', accentDark: '#4CAF50', accentLight: '#E8F5E9' }, // Green
+                    { headerStart: '#2196F3', headerEnd: '#03A9F4', headerText: '#BBDEFB', accentDark: '#2196F3', accentLight: '#E3F2FD' }, // Blue
+                    { headerStart: '#FF9800', headerEnd: '#FFB300', headerText: '#FFECB3', accentDark: '#FF9800', accentLight: '#FFF3E0' }, // Orange
+                    { headerStart: '#9C27B0', headerEnd: '#E040FB', headerText: '#F3E5F5', accentDark: '#9C27B0', accentLight: '#FCE4EC' }, // Purple
+                    { headerStart: '#009688', headerEnd: '#00BCD4', headerText: '#B2EBF2', accentDark: '#009688', accentLight: '#E0F2F7' }, // Teal
+                    { headerStart: '#F44336', headerEnd: '#E53935', headerText: '#FFCDD2', accentDark: '#F44336', accentLight: '#FFEBEE' }, // Red
+                    { headerStart: '#607D8B', headerEnd: '#78909C', headerText: '#CFD8DC', accentDark: '#607D8B', accentLight: '#ECEFF1' }  // Blue-gray
+                ];
+                return colors[Math.floor(Math.random() * colors.length)];
+            }
+
+            const chosenColors = getRandomColor();
+            document.documentElement.style.setProperty('--header-start-color', chosenColors.headerStart);
+            document.documentElement.style.setProperty('--header-end-color', chosenColors.headerEnd);
+            document.documentElement.style.setProperty('--header-text-color', chosenColors.headerText);
+            document.documentElement.style.setProperty('--accent-dark-color', chosenColors.accentDark);
+            document.documentElement.style.setProperty('--accent-light-color', chosenColors.accentLight);
+
+
+            // --- Global Quiz Data ---
+            const allQuizQuestions = {
+                "introduction": [
+                    {
+                        question: "Quel est l'objectif principal de ce module de formation ?",
+                        options: [
+                            "Comprendre les diverses cotisations sociales et leurs objectifs.",
+                            "Maîtriser les bases de calcul des cotisations sociales.",
+                            "Analyser des bulletins de paie complexes.",
+                            "Apprendre à utiliser un logiciel de paie."
+                        ],
+                        correctAnswer: 1,
+                        explanation: "L'objectif principal de ce module est de vous aider à <strong>maîtriser les bases de calcul des cotisations sociales</strong>, en abordant la diversité des assiettes de calcul."
+                    },
+                    {
+                        question: "Vrai ou Faux : Toutes les cotisations sociales sont calculées sur la même base.",
+                        options: [
+                            "Vrai.",
+                            "Faux."
+                        ],
+                        correctAnswer: 1,
+                        explanation: "<strong>Faux</strong>. La complexité des calculs provient de la multitude des assiettes de calcul, qui peuvent être le salaire brut, le salaire brut abattu, ou des tranches du plafond de la Sécurité sociale."
+                    },
+                    {
+                        question: "Parmi les bases de calcul suivantes, laquelle N'est PAS mentionnée dans l'introduction ?",
+                        options: [
+                            "Le salaire brut.",
+                            "Le salaire brut abattu.",
+                            "Le salaire net imposable.",
+                            "Les tranches calculées en fonction du plafond de la Sécurité sociale."
+                        ],
+                        correctAnswer: 2,
+                        explanation: "L'introduction mentionne le salaire brut, le salaire brut abattu, et les tranches calculées en fonction du plafond de la Sécurité sociale comme bases de calcul. Le <strong>salaire net imposable</strong> n'est pas cité comme une base de calcul des cotisations sociales à ce niveau."
+                    }
+                ],
+                "salaire-brut": [
+                    {
+                        question: "Le salaire brut est-il une base de calcul simple ou complexe pour les cotisations ?",
+                        options: [
+                            "Simple.",
+                            "Complexe.",
+                            "Cela dépend du type de cotisation.",
+                            "Ni l'un ni l'autre."
+                        ],
+                        correctAnswer: 0,
+                        explanation: "Le salaire brut est considéré comme la base de calcul la plus <strong>simple et logique</strong>, car il s'agit du montant total de la rémunération avant toute déduction."
+                    },
+                    {
+                        question: "Vrai ou Faux : À partir du salaire brut, seules des retenues salariales sont calculées.",
+                        options: [
+                            "Vrai.",
+                            "Faux."
+                        ],
+                        correctAnswer: 1,
+                        explanation: "<strong>Faux</strong>. À partir du salaire brut, des retenues salariales sont calculées, mais également des <strong>cotisations patronales</strong>."
+                    },
+                    {
+                        question: "Quel est le montant de la cotisation patronale d'Assurance Maladie, Maternité, Décès pour un salaire brut de 4 500,00 € (taux 7,0000 %) ?",
+                        options: [
+                            "31,50 €",
+                            "315,00 €",
+                            "450,00 €",
+                            "700,00 €"
+                        ],
+                        correctAnswer: 1,
+                        explanation: "Le montant est de 4 500,00 € $\times$ 7,0000 % = 4 500,00 € $\times$ 0,07 = <strong>315,00 €</strong>."
+                    }
+                ],
+                "salaire-brut-abattu": [
+                    {
+                        question: "Sur quelle base les cotisations salariales de la CSG et de la CRDS sont-elles calculées ?",
+                        options: [
+                            "Le salaire net.",
+                            "Le salaire brut sans abattement.",
+                            "Le salaire brut abattu.",
+                            "Le plafond de la Sécurité sociale."
+                        ],
+                        correctAnswer: 2,
+                        explanation: "Les cotisations salariales de la CSG et de la CRDS sont calculées sur le <strong>salaire brut abattu</strong>."
+                    },
+                    {
+                        question: "Quel est le pourcentage d'abattement appliqué sur le salaire brut pour le calcul du salaire brut abattu ?",
+                        options: [
+                            "0,75 %",
+                            "1,00 %",
+                            "1,75 %",
+                            "2,50 %"
+                        ],
+                        correctAnswer: 2,
+                        explanation: "Un abattement de <strong>1,75 %</strong> est appliqué sur le salaire brut pour le calcul du salaire brut abattu, dans la limite de 4 fois le PMSS."
+                    },
+                    {
+                        question: "Vrai ou Faux : Le salaire brut abattu correspond à 98,25 % du salaire brut.",
+                        options: [
+                            "Vrai.",
+                            "Faux."
+                        ],
+                        correctAnswer: 0,
+                        explanation: "<strong>Vrai</strong>. Un abattement de 1,75 % signifie que la base de calcul correspond à 100 % - 1,75 % = 98,25 % du salaire brut."
+                    },
+                    {
+                        question: "Quels éléments sont ajoutés au salaire brut abattu pour obtenir la base de calcul de la CSG/CRDS ?",
+                        options: [
+                            "Les indemnités de transport.",
+                            "Les titres-restaurant.",
+                            "Les participations patronales à la mutuelle santé obligatoire et à la prévoyance.",
+                            "Les primes exceptionnelles."
+                        ],
+                        correctAnswer: 2,
+                        explanation: "Une fois le calcul du salaire brut abattu réalisé, il convient d'y ajouter les <strong>participations patronales à la mutuelle santé obligatoire et à la prévoyance</strong> (y compris l'assurance prévoyance décès cadre)."
+                    }
+                ],
+                "cotisations-prevoyance-mutuelle": [
+                    {
+                        question: "La base du forfait social correspond à la somme de quelles participations patronales ?",
+                        options: [
+                            "Uniquement la mutuelle.",
+                            "Uniquement la prévoyance.",
+                            "L'assurance décès cadre, la prévoyance complémentaire et la mutuelle.",
+                            "La CSG et la CRDS."
+                        ],
+                        correctAnswer: 2,
+                        explanation: "La base du forfait social correspond à la participation patronale à l'<strong>assurance décès cadre, à la prévoyance complémentaire et à la mutuelle santé obligatoire</strong>."
+                    },
+                    {
+                        question: "Si la participation patronale à l'assurance décès cadre est de 60,00 €, à la prévoyance de 30,00 € et à la mutuelle de 40,00 €, quelle est la base du forfait social ?",
+                        options: [
+                            "100,00 €",
+                            "130,00 €",
+                            "150,00 €",
+                            "160,00 €"
+                        ],
+                        correctAnswer: 1,
+                        explanation: "La base du forfait social est 60,00 € + 30,00 € + 40,00 € = <strong>130,00 €</strong>."
+                    },
+                    {
+                        question: "Vrai ou Faux : Les cotisations patronales de prévoyance et de mutuelle santé sont des bases de calcul pour la CSG et la CRDS.",
+                        options: [
+                            "Vrai.",
+                            "Faux."
+                        ],
+                        correctAnswer: 0,
+                        explanation: "<strong>Vrai</strong>. Ces cotisations patronales sont ajoutées au salaire brut abattu pour constituer la base de calcul de la CSG et de la CRDS."
+                    },
+                    {
+                        question: "Quel est le montant de la cotisation patronale de Mutuelle santé obligatoire pour une base de 70,00 € et un taux patronal de 50,0000 % ?",
+                        options: [
+                            "3,50 €",
+                            "7,00 €",
+                            "35,00 €",
+                            "70,00 €"
+                        ],
+                        correctAnswer: 2,
+                        explanation: "Le montant est de 70,00 € $\times$ 50,0000 % = 70,00 € $\times$ 0,50 = <strong>35,00 €</strong>."
+                    }
+                ],
+                "plafond-securite-sociale": [
+                    {
+                        question: "À quelle fréquence le Plafond de la Sécurité Sociale (PSS) est-il réévalué ?",
+                        options: [
+                            "Trimestriellement.",
+                            "Semestriellement.",
+                            "Annuellement, au 1er janvier.",
+                            "Tous les deux ans."
+                        ],
+                        correctAnswer: 2,
+                        explanation: "Le PSS est réévalué <strong>chaque 1er janvier</strong> en fonction du salaire national moyen."
+                    },
+                    {
+                        question: "Quel est le montant du Plafond Mensuel de la Sécurité Sociale (PMSS) pour l'année 2024 ?",
+                        options: [
+                            "1 932 €",
+                            "3 864 €",
+                            "11 592 €",
+                            "46 368 €"
+                        ],
+                        correctAnswer: 1,
+                        explanation: "Le PMSS pour 2024 est de <strong>3 864 €</strong>."
+                    },
+                    {
+                        question: "Vrai ou Faux : Si le salaire brut est supérieur au PSS, la cotisation basée sur le PSS est calculée sur le salaire brut total.",
+                        options: [
+                            "Vrai.",
+                            "Faux."
+                        ],
+                        correctAnswer: 1,
+                        explanation: "<strong>Faux</strong>. Si le salaire brut est supérieur au PSS, pour calculer la cotisation basée sur le PSS, il conviendra de s'arrêter au PSS. C'est la limite au-delà de laquelle la cotisation n'est plus calculée."
+                    },
+                    {
+                        question: "Les tranches A et B concernent quelles cotisations ?",
+                        options: [
+                            "Uniquement les cotisations AGIRC-ARRCO.",
+                            "Les cotisations URSSAF, Prévoyance et APEC.",
+                            "Uniquement les cotisations de retraite complémentaire.",
+                            "Les cotisations de mutuelle santé."
+                        ],
+                        correctAnswer: 1,
+                        explanation: "Les tranches A et B concernent les <strong>cotisations URSSAF, Prévoyance et APEC</strong>, car elles sont plafonnées à 4 fois le PMSS."
+                    }
+                ],
+                "proratisation-temps-partiel": [
+                    {
+                        question: "Dans quel cas le plafond mensuel de la Sécurité Sociale peut-il être proratisé ?",
+                        options: [
+                            "Uniquement pour les salariés en CDI.",
+                            "Pour les salariés à temps partiel.",
+                            "Uniquement pour les salariés à temps plein.",
+                            "Pour les salariés en forfait jours."
+                        ],
+                        correctAnswer: 1,
+                        explanation: "Le PSS peut être proratisé pour les <strong>salariés à temps partiel</strong>, afin de l'ajuster à leur durée de travail."
+                    },
+                    {
+                        question: "Selon le décret n° 2017-858, la proratisation du PSS pour un temps partiel inclut-elle les heures complémentaires ?",
+                        options: [
+                            "Oui, toujours.",
+                            "Non, jamais.",
+                            "Oui, si elles sont rémunérées.",
+                            "Non, seulement la durée contractuelle."
+                        ],
+                        correctAnswer: 0,
+                        explanation: "Oui, le décret n° 2017-858 précise que le PSS est corrigé à due proportion de la durée de travail inscrite au contrat, <strong>majorée du nombre d'heures complémentaires</strong>."
+                    },
+                    {
+                        question: "Calculer le PSS proratisé pour un salarié travaillant 104 heures par mois, sachant que le PMSS est de 3 864 € et la durée légale est de 151,67 heures/mois.",
+                        options: [
+                            "2 649,54 €",
+                            "3 864,00 €",
+                            "2 208,07 €",
+                            "2 776,92 €"
+                        ],
+                        correctAnswer: 0,
+                        explanation: "PSS proratisé = 3 864 € $\times$ 104 h / 151,67 h = <strong>2 649,54 €</strong>."
+                    },
+                    {
+                        question: "Vrai ou Faux : La proratisation du PSS pour les salariés à temps partiel peut augmenter sa valeur mensuelle.",
+                        options: [
+                            "Vrai.",
+                            "Faux."
+                        ],
+                        correctAnswer: 1,
+                        explanation: "<strong>Faux</strong>. Le décret n° 2017-858 dispose que l'employeur peut corriger le plafond, <strong>sans pouvoir augmenter sa valeur mensuelle</strong>."
+                    }
+                ],
+                "proratisation-absences": [
+                    {
+                        question: "Quelle est la formule pour calculer le PSS en cas d'absence non rémunérée ?",
+                        options: [
+                            "PSS mensuel + Jours calendaires de présence.",
+                            "PSS mensuel $\times$ Jours calendaires réels.",
+                            "PSS mensuel / Jours calendaires réels $\times$ Nb jours calendaires de présence.",
+                            "PSS mensuel - Nb jours calendaires de présence."
+                        ],
+                        correctAnswer: 2,
+                        explanation: "La formule est : PSS mensuel / Jours calendaires réels $\times$ Nb jours calendaires de présence."
+                    },
+                    {
+                        question: "Un salarié commence le 15 mars. Le mois de mars a 31 jours. Quel est le PSS proratisé si le PMSS est de 3 864 € ?",
+                        options: [
+                            "3 864,00 €",
+                            "1 800,00 €",
+                            "2 118,97 €",
+                            "2 500,00 €"
+                        ],
+                        correctAnswer: 2,
+                        explanation: "Le salarié est présent 17 jours (du 15 au 31 mars). PSS proratisé = 3 864 € / 31 jours $\times$ 17 jours = <strong>2 118,97 €</strong>."
+                    },
+                    {
+                        question: "Vrai ou Faux : Une absence d'une demi-journée de grève entraîne une réduction du plafond de la Sécurité sociale.",
+                        options: [
+                            "Vrai.",
+                            "Faux."
+                        ],
+                        correctAnswer: 1,
+                        explanation: "<strong>Faux</strong>. Les absences inférieures à la journée (exemple : demi-journée de grève, heure d'absence non rémunérée) ne donnent pas lieu à réduction du plafond."
+                    },
+                    {
+                        question: "Parmi les situations suivantes, laquelle entraîne une proratisation du PSS ?",
+                        options: [
+                            "Congé maternité indemnisé par la Sécurité sociale.",
+                            "Activité partielle indemnisée.",
+                            "Arrêt maladie de courte durée avec maintien de salaire par l'employeur.",
+                            "Formation professionnelle rémunérée."
+                        ],
+                        correctAnswer: 1,
+                        explanation: "Les périodes d'<strong>activités partielles indemnisées</strong> sont une des situations qui donnent lieu à proratisation du PSS."
+                    }
+                ],
+                "proratisation-multi-employeurs": [
+                    {
+                        question: "Quelle est la première méthode pour proratiser le PSS pour un salarié multi-employeurs, si les salaires des autres entreprises sont connus ?",
+                        options: [
+                            "Basée sur le salaire équivalent temps plein.",
+                            "Basée sur le prorata des salaires perçus.",
+                            "Basée sur le nombre d'employeurs.",
+                            "Basée sur le temps de travail total."
+                        ],
+                        correctAnswer: 1,
+                        explanation: "La première méthode est basée sur le <strong>prorata des salaires perçus</strong> par le salarié de tous ses employeurs."
+                    },
+                    {
+                        question: "Un salarié gagne 600 € dans l'entreprise A et 400 € dans l'entreprise B. Le PMSS est de 3 864 €. Quel est le PSS proratisé pour l'entreprise A (Méthode 1) ?",
+                        options: [
+                            "386,40 €",
+                            "1 545,60 €",
+                            "2 318,40 €",
+                            "1 159,20 €"
+                        ],
+                        correctAnswer: 2,
+                        explanation: "Somme des salaires = 600 € + 400 € = 1 000 €. PSS pour entreprise A = 3 864 € $\times$ 600 € / 1 000 € = <strong>2 318,40 €</strong>."
+                    },
+                    {
+                        question: "Vrai ou Faux : Si l'employeur ne connaît pas les autres rémunérations du salarié multi-employeurs, il doit obligatoirement appliquer la méthode du prorata des salaires perçus.",
+                        options: [
+                            "Vrai.",
+                            "Faux."
+                        ],
+                        correctAnswer: 1,
+                        explanation: "<strong>Faux</strong>. Si l'employeur ne peut pas appliquer la méthode du prorata des salaires perçus, il peut considérer le salarié comme étant à temps plein et utiliser la méthode du salaire équivalent temps plein."
+                    },
+                    {
+                        question: "Un salarié gagne 800 € pour 40 heures mensuelles dans une entreprise. Le PMSS est de 3 864 €. Quel est le PSS proratisé pour cette entreprise si le salaire équivalent temps plein est de 3 000 € (Méthode 2) ?",
+                        options: [
+                            "800,00 €",
+                            "1 024,00 €",
+                            "1 288,00 €",
+                            "1 545,60 €"
+                        ],
+                        correctAnswer: 1,
+                        explanation: "PSS proratisé = 3 864 € $\times$ 800 € / 3 000 € = <strong>1 024,00 €</strong>."
+                    }
+                ],
+                "calcul-effectif": [
+                    {
+                        question: "Quel est l'objectif principal du calcul de l'effectif salarié de l'entreprise ?",
+                        options: [
+                            "Déterminer la masse salariale totale.",
+                            "Évaluer la productivité des employés.",
+                            "Déterminer l'assujettissement à certaines cotisations et l'éligibilité à des réductions.",
+                            "Calculer le nombre de jours de congés payés."
+                        ],
+                        correctAnswer: 2,
+                        explanation: "L'objectif principal du calcul de l'effectif est de déterminer l'<strong>assujettissement de l'entreprise à certaines cotisations</strong> et son <strong>éligibilité à des réductions</strong> de cotisations sociales."
+                    },
+                    {
+                        question: "Quelle méthode de calcul de l'effectif est utilisée selon la sécurité sociale ?",
+                        options: [
+                            "L'effectif au 1er janvier.",
+                            "L'effectif au 31 décembre.",
+                            "L'effectif moyen mensuel.",
+                            "L'effectif annuel moyen."
+                        ],
+                        correctAnswer: 3,
+                        explanation: "La méthode de calcul de l'effectif est celle de l'<strong>effectif annuel moyen</strong> selon la sécurité sociale."
+                    },
+                    {
+                        question: "Parmi les salariés suivants, lequel est exclu du décompte de l'effectif annuel moyen ?",
+                        options: [
+                            "Un salarié en CDI à temps plein.",
+                            "Un salarié en CDI dont le contrat est suspendu.",
+                            "Un salarié en contrat d'apprentissage.",
+                            "Un travailleur à domicile."
+                        ],
+                        correctAnswer: 2,
+                        explanation: "Les <strong>salariés en alternance (contrat d'apprentissage ou de professionnalisation)</strong> sont exclus du décompte de l'effectif annuel moyen, sauf pour la tarification AT/MP."
+                    },
+                    {
+                        question: "Un salarié à temps partiel (20 heures hebdomadaires) compte pour quelle unité dans le calcul de l'effectif moyen (base 35 heures) ?",
+                        options: [
+                            "1 unité.",
+                            "0,57 unité.",
+                            "0,75 unité.",
+                            "0,20 unité."
+                        ],
+                        correctAnswer: 1,
+                        explanation: "Un salarié à temps partiel est pris en compte au prorata de sa présence : 1 $\times$ 20 h / 35 h $\approx$ <strong>0,57 unité</strong>."
+                    },
+                    {
+                        question: "Vrai ou Faux : Les absences inférieures à la journée (ex: demi-journée de grève) réduisent l'effectif mensuel.",
+                        options: [
+                            "Vrai.",
+                            "Faux."
+                        ],
+                        correctAnswer: 1,
+                        explanation: "<strong>Faux</strong>. Les absences inférieures à la journée ne donnent pas lieu à réduction de l'effectif mensuel."
+                    }
+                ],
+                "essentiel-bases-calcul": [
+                    {
+                        question: "Quelle est la principale caractéristique des bases de calcul des cotisations sociales ?",
+                        options: [
+                            "Elles sont toujours identiques pour toutes les cotisations.",
+                            "Elles sont très diverses et varient selon la cotisation.",
+                            "Elles sont uniquement basées sur le salaire net.",
+                            "Elles ne concernent que les cotisations salariales."
+                        ],
+                        correctAnswer: 1,
+                        explanation: "Les bases de calcul des cotisations sociales sont très <strong>diverses et varient</strong> selon la cotisation (salaire brut, salaire brut abattu, tranches du PSS, etc.)."
+                    },
+                    {
+                        question: "Sur quelle base la CSG et la CRDS sont-elles calculées ?",
+                        options: [
+                            "Le salaire brut total.",
+                            "Le salaire net imposable.",
+                            "Le salaire brut abattu de 1,75 %.",
+                            "Le PMSS."
+                        ],
+                        correctAnswer: 2,
+                        explanation: "La CSG et la CRDS sont calculées sur le <strong>salaire brut abattu de 1,75 %</strong>."
+                    },
+                    {
+                        question: "Vrai ou Faux : Le Plafond de la Sécurité Sociale (PSS) est un montant fixe qui ne change jamais.",
+                        options: [
+                            "Vrai.",
+                            "Faux."
+                        ],
+                        correctAnswer: 1,
+                        explanation: "<strong>Faux</strong>. Le PSS est réévalué <strong>chaque 1er janvier</strong> en fonction du salaire national moyen."
+                    },
+                    {
+                        question: "Dans quels cas le PSS peut-il être proratisé ?",
+                        options: [
+                            "Uniquement pour les salariés en CDI.",
+                            "Pour les salariés à temps partiel, en cas d'absences non rémunérées ou de multi-employeurs.",
+                            "Seulement pour les salaires très élevés.",
+                            "Jamais, le PSS est toujours appliqué en entier."
+                        ],
+                        correctAnswer: 1,
+                        explanation: "Le PSS est proratisé pour les <strong>salariés à temps partiel, en cas d'absences non rémunérées, ou en cas de multi-employeurs</strong>."
+                    },
+                    {
+                        question: "Le calcul de l'effectif annuel moyen de l'entreprise est important pour déterminer :",
+                        options: [
+                            "Le montant des primes de fin d'année.",
+                            "L'assujettissement à certaines cotisations et l'éligibilité à des réductions.",
+                            "Le nombre de jours de formation obligatoires.",
+                            "La couleur des uniformes des employés."
+                        ],
+                        correctAnswer: 1,
+                        explanation: "Le calcul de l'effectif annuel moyen est crucial pour déterminer l'<strong>assujettissement de l'entreprise à certaines cotisations</strong> et son <strong>éligibilité à des réductions</strong>."
+                    }
+                ],
+                "final-quiz": [ 
+                    {
+                        question: "Quelle est la principale raison de la complexité des calculs des cotisations sociales ?",
+                        options: [
+                            "Le nombre élevé de salariés dans l'entreprise.",
+                            "La multitude des assiettes de calcul.",
+                            "La variation des taux de cotisation chaque mois.",
+                            "Le fait que les cotisations ne sont que salariales."
+                        ],
+                        correctAnswer: 1,
+                        explanation: "La complexité des calculs provient de la <strong>multitude des assiettes de calcul</strong> (salaire brut, salaire brut abattu, tranches du PSS, etc.)."
+                    },
+                    {
+                        question: "Sur quelle base sont calculées les cotisations salariales de la CSG et de la CRDS ?",
+                        options: [
+                            "Le salaire net imposable.",
+                            "Le salaire brut abattu de 1,75 %.",
+                            "Le salaire brut total.",
+                            "Le Plafond Mensuel de la Sécurité Sociale (PMSS)."
+                        ],
+                        correctAnswer: 1,
+                        explanation: "Les cotisations salariales de la CSG et de la CRDS sont calculées sur le <strong>salaire brut abattu de 1,75 %</strong>."
+                    },
+                    {
+                        question: "Quel est le rôle principal du Plafond de la Sécurité Sociale (PSS) ?",
+                        options: [
+                            "Déterminer le salaire minimum légal.",
+                            "Fixer le montant maximum des rémunérations à prendre en compte pour certaines cotisations.",
+                            "Calculer le montant des indemnités chômage.",
+                            "Établir le taux des cotisations patronales."
+                        ],
+                        correctAnswer: 1,
+                        explanation: "Le PSS est le montant maximum en euros des rémunérations ou gains à prendre en compte pour le calcul de certaines cotisations. Il sert de <strong>limite au-delà de laquelle certaines cotisations ne sont plus calculées</strong>."
+                    },
+                    {
+                        question: "Dans quel cas le PSS est-il proratisé pour un salarié ?",
+                        options: [
+                            "Lorsqu'il est en CDI à temps plein.",
+                            "Lorsqu'il est en congé maladie indemnisé par l'employeur.",
+                            "Lorsqu'il est à temps partiel ou en cas d'absences non rémunérées.",
+                            "Uniquement pour les cadres."
+                        ],
+                        correctAnswer: 2,
+                        explanation: "Le PSS est proratisé pour les salariés à <strong>temps partiel</strong>, en cas d'<strong>absences non rémunérées</strong>, ou en cas de <strong>multi-employeurs</strong>."
+                    },
+                    {
+                        question: "Quel type de salarié est généralement exclu du décompte de l'effectif annuel moyen de l'entreprise ?",
+                        options: [
+                            "Un salarié en CDI à temps plein.",
+                            "Un salarié en forfait jours.",
+                            "Un salarié en contrat d'apprentissage.",
+                            "Un travailleur à domicile."
+                        ],
+                        correctAnswer: 2,
+                        explanation: "Les <strong>salariés en contrat d'apprentissage</strong> (et de professionnalisation) sont généralement exclus du décompte de l'effectif annuel moyen, sauf pour la tarification des accidents du travail et maladies professionnelles."
+                    },
+                    {
+                        question: "Pour quelle raison le calcul de l'effectif salarié est-il important pour l'entreprise ?",
+                        options: [
+                            "Pour déterminer la couleur des uniformes.",
+                            "Pour l'assujettissement à certaines cotisations et l'éligibilité à des réductions.",
+                            "Pour choisir le fournisseur de café.",
+                            "Pour organiser les fêtes de fin d'année."
+                        ],
+                        correctAnswer: 1,
+                        explanation: "Le calcul de l'effectif est crucial car il détermine l'<strong>assujettissement de l'entreprise à certaines cotisations</strong> et son <strong>éligibilité à des réductions</strong> de cotisations sociales."
+                    }
+                ]
+            };
+
+            // --- Learning Section State ---
+            // Define all sections and their order
+            let currentLearningSectionId = 'introduction'; 
+            const sectionOrder = [
+                'introduction',
+                'salaire-brut',
+                'salaire-brut-abattu',
+                'cotisations-prevoyance-mutuelle',
+                'plafond-securite-sociale',
+                'proratisation-temps-partiel',
+                'proratisation-absences',
+                'proratisation-multi-employeurs',
+                'calcul-effectif',
+                'essentiel-bases-calcul'
+            ];
+            const sectionCompletion = {
+                "introduction": false,
+                "salaire-brut": false,
+                "salaire-brut-abattu": false,
+                "cotisations-prevoyance-mutuelle": false,
+                "plafond-securite-sociale": false,
+                "proratisation-temps-partiel": false,
+                "proratisation-absences": false,
+                "proratisation-multi-employeurs": false,
+                "calcul-effectif": false,
+                "essentiel-bases-calcul": false
+            };
+
+            // --- Mini-Quiz State ---
+            let currentActiveQuizType = null; 
+            let currentQuizQuestionIndex = 0;
+            let miniQuizCorrectAnswersCount = 0;
+            let currentQuizQuestionsSet = []; 
+
+            // --- UI Elements ---
+            const learningSections = document.querySelectorAll('.learning-section');
+            const quizContainer = document.getElementById('quiz-container');
+            const quizQuestionElement = document.getElementById('quiz-question');
+            const quizOptionsElement = document.getElementById('quiz-options');
+            const quizFeedbackElement = document.getElementById('quiz-feedback');
+            const quizExplanationElement = document.getElementById('explanation-text'); 
+            const explanationTextElement = document.getElementById('explanation-text');
+            const submitButton = document.getElementById('submit-answer');
+            const nextButton = document.getElementById('next-question');
+            const startFinalQuizBtn = document.getElementById('start-final-quiz-btn');
+            const finalQuizSection = document.getElementById('final-quiz-section');
+            const finalQuizIntro = document.getElementById('final-quiz-intro');
+
+            // --- Progress Bar Elements ---
+            const dotIntroduction = document.getElementById('dot-introduction');
+            const dotSalaireBrut = document.getElementById('dot-salaire-brut');
+            const dotSalaireBrutAbattu = document.getElementById('dot-salaire-brut-abattu');
+            const dotCotisationsPrevoyanceMutuelle = document.getElementById('dot-cotisations-prevoyance-mutuelle');
+            const dotPlafondSecuriteSociale = document.getElementById('dot-plafond-securite-sociale');
+            const dotProratisationTempsPartiel = document.getElementById('dot-proratisation-temps-partiel');
+            const dotProratisationAbsences = document.getElementById('dot-proratisation-absences');
+            const dotProratisationMultiEmployeurs = document.getElementById('dot-proratisation-multi-employeurs');
+            const dotCalculEffectif = document.getElementById('dot-calcul-effectif');
+            const dotEssentielBasesCalcul = document.getElementById('dot-essentiel-bases-calcul');
+            const dotFinalQuiz = document.getElementById('dot-final-quiz');
+
+            const lineIntroduction = document.getElementById('line-introduction');
+            const lineSalaireBrut = document.getElementById('line-salaire-brut');
+            const lineSalaireBrutAbattu = document.getElementById('line-salaire-brut-abattu');
+            const lineCotisationsPrevoyanceMutuelle = document.getElementById('line-cotisations-prevoyance-mutuelle');
+            const linePlafondSecuriteSociale = document.getElementById('line-plafond-securite-sociale');
+            const lineProratisationTempsPartiel = document.getElementById('line-proratisation-temps-partiel');
+            const lineProratisationAbsences = document.getElementById('line-proratisation-absences');
+            const lineProratisationMultiEmployeurs = document.getElementById('line-proratisation-multi-employeurs');
+            const lineCalculEffectif = document.getElementById('line-calcul-effectif');
+            const lineEssentielBasesCalcul = document.getElementById('line-essentiel-bases-calcul');
+
+            const progressDots = {
+                "introduction": dotIntroduction,
+                "salaire-brut": dotSalaireBrut,
+                "salaire-brut-abattu": dotSalaireBrutAbattu,
+                "cotisations-prevoyance-mutuelle": dotCotisationsPrevoyanceMutuelle,
+                "plafond-securite-sociale": dotPlafondSecuriteSociale,
+                "proratisation-temps-partiel": dotProratisationTempsPartiel,
+                "proratisation-absences": dotProratisationAbsences,
+                "proratisation-multi-employeurs": dotProratisationMultiEmployeurs,
+                "calcul-effectif": dotCalculEffectif,
+                "essentiel-bases-calcul": dotEssentielBasesCalcul,
+                "final-quiz": dotFinalQuiz
+            };
+            const progressLines = {
+                "introduction": lineIntroduction,
+                "salaire-brut": lineSalaireBrut,
+                "salaire-brut-abattu": lineSalaireBrutAbattu,
+                "cotisations-prevoyance-mutuelle": lineCotisationsPrevoyanceMutuelle,
+                "plafond-securite-sociale": linePlafondSecuriteSociale,
+                "proratisation-temps-partiel": lineProratisationTempsPartiel,
+                "proratisation-absences": lineProratisationAbsences,
+                "proratisation-multi-employeurs": lineProratisationMultiEmployeurs,
+                "calcul-effectif": lineCalculEffectif,
+                "essentiel-bases-calcul": lineEssentielBasesCalcul
+            };
+
+
+            // --- Functions ---
+
+            function updateProgressBar() {
+                sectionOrder.forEach((sectionId, index) => {
+                    const dot = progressDots[sectionId];
+                    const line = progressLines[sectionId]; // Line *after* the dot
+
+                    if (sectionCompletion[sectionId]) {
+                        dot.classList.add('completed');
+                        dot.classList.remove('active');
+                        if (line) line.classList.add('completed');
+                    } else if (sectionId === currentLearningSectionId) {
+                        dot.classList.add('active');
+                        dot.classList.remove('completed');
+                    } else {
+                        dot.classList.remove('active', 'completed');
+                        if (line) line.classList.remove('completed');
+                    }
+                });
+
+                // Final quiz dot
+                const allSectionsCompleted = sectionOrder.every(id => sectionCompletion[id]);
+                if (allSectionsCompleted) {
+                    progressDots["final-quiz"].classList.add('active'); // Indicate it's ready
+                } else {
+                    progressDots["final-quiz"].classList.remove('active');
+                }
+            }
+
+            function updateLearningSectionStates() {
+                console.log('updateLearningSectionStates called. currentLearningSectionId:', currentLearningSectionId);
+                learningSections.forEach(section => {
+                    const sectionId = section.id;
+                    const summarySpan = section.querySelector('summary span');
+                    const validateBtn = section.querySelector('.validate-section-btn');
+                    const miniQuizArea = section.querySelector('.mini-quiz-area');
+                    const detailsElement = section.querySelector('details');
+
+                    if (sectionId === currentLearningSectionId) {
+                        section.classList.remove('section-locked');
+                        section.style.borderColor = 'var(--accent-dark-color)';
+                        if (summarySpan) summarySpan.style.color = 'var(--accent-dark-color)';
+                        if (miniQuizArea) miniQuizArea.classList.remove('hidden');
+                        if (detailsElement) detailsElement.open = true; // Open active section
+                        // validateBtn is hidden by default in HTML, so no need to hide it here initially.
+                        // It will be shown only when mini-quiz is 100% correct.
+
+                        // Automatically start mini-quiz for the active section if not completed
+                        if (!sectionCompletion[sectionId] && allQuizQuestions[sectionId] && allQuizQuestions[sectionId].length > 0) {
+                            console.log(`Starting mini-quiz for section: ${sectionId}`);
+                            startMiniQuiz(sectionId);
+                        } else if (sectionCompletion[sectionId]) {
+                            // If somehow active but already completed, hide quiz area
+                            if (miniQuizArea) miniQuizArea.classList.add('hidden');
+                        }
+
+                    } else if (sectionCompletion[sectionId]) {
+                        section.classList.remove('section-locked');
+                        section.style.borderColor = '#388E3C'; /* Dark green for completed */
+                        if (summarySpan) summarySpan.style.color = '#388E3C';
+                        if (miniQuizArea) miniQuizArea.classList.add('hidden');
+                        if (validateBtn) validateBtn.classList.add('hidden'); // Ensure hidden if completed
+                        if (detailsElement) detailsElement.open = false; // Close completed section
+                    } else {
+                        section.classList.add('section-locked');
+                        section.style.borderColor = '#CBD5E0'; /* Gray for locked */
+                        if (summarySpan) summarySpan.style.color = '#607D8B';
+                        if (miniQuizArea) miniQuizArea.classList.add('hidden');
+                        if (validateBtn) validateBtn.classList.add('hidden'); // Ensure hidden if locked
+                        if (detailsElement) detailsElement.open = false; // Keep locked sections closed
+                    }
+                });
+
+                // Check if final quiz should be unlocked
+                const allSectionsCompleted = sectionOrder.every(id => sectionCompletion[id]);
+                if (allSectionsCompleted) {
+                    finalQuizSection.classList.remove('section-locked');
+                    finalQuizSection.style.borderColor = 'var(--accent-dark-color)';
+                    finalQuizIntro.textContent = "Félicitations ! Toutes les sections ont été validées. Vous êtes prêt pour le Quiz Final ! 🎉";
+                    startFinalQuizBtn.classList.remove('hidden');
+                } else {
+                    finalQuizSection.classList.add('section-locked');
+                    finalQuizSection.style.borderColor = '#CBD5E0'; /* Gray for locked */
+                    finalQuizIntro.textContent = "Validez toutes les sections précédentes pour débloquer le Quiz Final. 💡";
+                    startFinalQuizBtn.classList.add('hidden');
+                }
+
+                updateProgressBar();
+            }
+
+            function loadQuizQuestion(quizSet, containerElementId) {
+                currentQuizQuestionsSet = quizSet;
+                const questionData = currentQuizQuestionsSet[currentQuizQuestionIndex];
+                const container = document.getElementById(containerElementId);
+                const totalQuestions = currentQuizQuestionsSet.length;
+
+                container.innerHTML = `
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4">Question ${currentQuizQuestionIndex + 1} sur ${totalQuestions} : ${questionData.question}</h3>
+                    <div class="space-y-3 mb-6" id="${containerElementId}-options"></div>
+                    <div class="p-4 rounded-lg text-sm hidden" id="${containerElementId}-feedback"></div>
+                    <div class="mt-4 p-4 bg-gray-50 rounded-lg text-sm text-gray-700 hidden" id="${containerElementId}-explanation">
+                        <h4 class="font-bold mb-2">Explication Détaillée 🧐</h4>
+                        <p id="${containerElementId}-explanation-text"></p>
+                    </div>
+                    <div class="mt-6 flex justify-between">
+                        <button class="submit-quiz-answer-btn py-2 px-4 text-white rounded-lg font-semibold hover:opacity-90 transition" style="background-color: var(--accent-dark-color);">Valider la réponse ✅</button>
+                        <button class="next-quiz-question-btn py-2 px-4 bg-gray-300 text-gray-800 rounded-lg font-semibold hover:bg-gray-400 transition hidden">Question suivante ➡️</button>
+                    </div>
+                `;
+
+                const optionsContainer = document.getElementById(`${containerElementId}-options`);
+                questionData.options.forEach((option, index) => {
+                    const div = document.createElement('div');
+                    div.className = 'quiz-option';
+                    div.innerHTML = `
+                        <input type="radio" id="${containerElementId}-option${index}" name="${containerElementId}-answer" value="${index}" class="hidden">
+                        <label for="${containerElementId}-option${index}" class="block p-3 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-100 transition">${option}</label>
+                    `;
+                    optionsContainer.appendChild(div);
+                });
+
+                // Add event listener for radio button changes to update visual feedback
+                optionsContainer.querySelectorAll('input[type="radio"]').forEach(radio => {
+                    radio.addEventListener('change', (event) => {
+                        optionsContainer.querySelectorAll('label').forEach(label => {
+                            label.classList.remove('selected-option-visual'); // Remove from all
+                            label.style.backgroundColor = ''; // Reset background
+                            label.style.color = ''; // Reset text color
+                        });
+                        if (event.target.checked) {
+                            const selectedLabel = optionsContainer.querySelector(`label[for="${event.target.id}"]`);
+                            selectedLabel.classList.add('selected-option-visual'); // Add class for visual feedback
+                            selectedLabel.style.backgroundColor = 'var(--accent-dark-color)'; // Apply dark accent
+                            selectedLabel.style.color = '#FFFFFF'; // Apply white text
+                        }
+                    });
+                });
+
+                // Attach event listeners for the new buttons
+                container.querySelector('.submit-quiz-answer-btn').addEventListener('click', () => submitQuizAnswer(containerElementId));
+                container.querySelector('.next-quiz-question-btn').addEventListener('click', () => nextQuizQuestion(containerElementId));
+            }
+
+            function submitQuizAnswer(containerElementId) {
+                console.log(`Submitting quiz answer for ${containerElementId}. Question index: ${currentQuizQuestionIndex}`);
+                const container = document.getElementById(containerElementId);
+                const selectedOption = container.querySelector(`input[name="${containerElementId}-answer"]:checked`);
+                const feedbackElement = container.querySelector(`#${containerElementId}-feedback`);
+                const explanationElement = container.querySelector(`#${containerElementId}-explanation`);
+                const explanationText = container.querySelector(`#${containerElementId}-explanation-text`);
+                const submitBtn = container.querySelector('.submit-quiz-answer-btn');
+                const nextBtn = container.querySelector('.next-quiz-question-btn');
+                const validateSectionBtn = document.querySelector(`#${currentActiveQuizType} .validate-section-btn`); 
+
+                // Reset visual feedback for all options
+                container.querySelectorAll('.quiz-option label').forEach(label => {
+                    label.classList.remove('selected-option-visual');
+                    label.style.backgroundColor = ''; // Reset background
+                    label.style.color = ''; // Reset text color
+                });
+
+
+                if (!selectedOption) {
+                    feedbackElement.textContent = "Veuillez sélectionner une réponse.";
+                    feedbackElement.className = 'p-4 rounded-lg text-sm bg-yellow-100 text-yellow-800';
+                    feedbackElement.classList.remove('hidden');
+                    return;
+                }
+
+                const selectedAnswerIndex = parseInt(selectedOption.value);
+                const questionData = currentQuizQuestionsSet[currentQuizQuestionIndex];
+
+                // Disable all radio buttons after submission
+                container.querySelectorAll(`input[name="${containerElementId}-answer"]`).forEach(radio => radio.disabled = true);
+
+                let isCorrect;
+                if (Array.isArray(questionData.correctAnswer)) {
+                    const selectedOptions = Array.from(container.querySelectorAll(`input[name="${containerElementId}-answer"]:checked`)).map(input => parseInt(input.value));
+                    isCorrect = questionData.correctAnswer.length === selectedOptions.length &&
+                                questionData.correctAnswer.every(val => selectedOptions.includes(val));
+                } else {
+                    isCorrect = (selectedAnswerIndex === questionData.correctAnswer);
+                }
+
+                if (isCorrect) {
+                    feedbackElement.textContent = "Correct ! 🎉";
+                    feedbackElement.className = 'quiz-feedback correct p-4 rounded-lg text-sm';
+                    miniQuizCorrectAnswersCount++;
+                } else {
+                    feedbackElement.textContent = `Incorrect. La bonne réponse était : "${Array.isArray(questionData.correctAnswer) ? questionData.correctAnswer.map(idx => questionData.options[idx]).join(', ') : questionData.options[questionData.correctAnswer]}". 😔`;
+                    feedbackElement.className = 'quiz-feedback incorrect p-4 rounded-lg text-sm';
+                }
+                feedbackElement.classList.remove('hidden');
+
+                explanationText.innerHTML = questionData.explanation;
+                explanationElement.classList.remove('hidden');
+                
+                submitBtn.classList.add('hidden');
+
+                // Logic for showing Next Question or Validate Section / Retry buttons
+                if (currentQuizQuestionIndex === currentQuizQuestionsSet.length - 1) {
+                    console.log("This is the last question of the mini-quiz.");
+                    nextBtn.classList.add('hidden'); // Hide next question button on last question
+                    
+                    if (miniQuizCorrectAnswersCount === currentQuizQuestionsSet.length) {
+                        console.log("All questions correct. Showing Validate Section button.");
+                        if (validateSectionBtn) validateSectionBtn.classList.remove('hidden');
+                        document.getElementById(containerElementId).innerHTML += `<p class="text-green-700 font-semibold mt-4">Mini-quiz réussi à 100% ! Vous pouvez valider cette section. ✅</p>`;
+                    } else {
+                        console.log("Not all questions correct. Showing Retry button.");
+                        document.getElementById(containerElementId).innerHTML += `
+                            <p class="text-red-700 font-semibold mb-4 mt-4">Mini-quiz non réussi (${miniQuizCorrectAnswersCount}/${currentQuizQuestionsSet.length} bonnes réponses). Veuillez réessayer pour valider la section. 😔</p>
+                            <button class="retry-mini-quiz-btn py-2 px-4 bg-red-600 text-white rounded-lg font-semibold hover:bg-red-700 transition" data-section="${currentActiveQuizType}">Réessayer le Mini-Quiz 🔄</button>
+                        `;
+                        document.getElementById(containerElementId).querySelector('.retry-mini-quiz-btn').addEventListener('click', (e) => {
+                            startMiniQuiz(e.target.dataset.section);
+                        });
+                    }
+                } else {
+                    nextBtn.classList.remove('hidden'); // Show next question button if not last
+                }
+            }
+
+            function nextQuizQuestion(containerElementId) {
+                console.log(`Moving to next quiz question for ${containerElementId}. Current index: ${currentQuizQuestionIndex}`);
+                currentQuizQuestionIndex++;
+                // Only load next question if there are more questions in the current set
+                if (currentQuizQuestionIndex < currentQuizQuestionsSet.length) {
+                    loadQuizQuestion(currentQuizQuestionsSet, containerElementId);
+                } else {
+                    // This block should ideally not be reached if submitQuizAnswer handles the last question correctly
+                    // However, to prevent any unexpected behavior, we ensure quiz state is reset here.
+                    console.warn("nextQuizQuestion reached end of quiz, but submitQuizAnswer should have handled this.");
+                }
+            }
+
+            function startMiniQuiz(sectionId) {
+                console.log(`Starting mini-quiz for section: ${sectionId}`);
+                currentActiveQuizType = sectionId;
+                currentQuizQuestionIndex = 0;
+                miniQuizCorrectAnswersCount = 0;
+
+                // Hide learning content, show mini-quiz area
+                const detailsElement = document.querySelector(`#${sectionId} details`);
+                if (detailsElement) detailsElement.open = false; // Close content
+                const miniQuizArea = document.querySelector(`#${sectionId} .mini-quiz-area`);
+                if (miniQuizArea) miniQuizArea.classList.remove('hidden');
+                
+                loadQuizQuestion(allQuizQuestions[sectionId], `mini-quiz-${sectionId}-container`);
+            }
+
+            function validateSection(sectionId) {
+                console.log(`Validating section: ${sectionId}`);
+                sectionCompletion[sectionId] = true;
+                const sectionIndex = sectionOrder.indexOf(sectionId);
+                
+                // Hide mini-quiz area and validate button
+                const miniQuizArea = document.querySelector(`#${sectionId} .mini-quiz-area`);
+                if (miniQuizArea) miniQuizArea.classList.add('hidden');
+                const validateBtn = document.querySelector(`#${sectionId} .validate-section-btn`);
+                if (validateBtn) validateBtn.classList.add('hidden');
+
+                // Reset quiz state for the section that was just validated
+                currentActiveQuizType = null; 
+                currentQuizQuestionIndex = 0; 
+                miniQuizCorrectAnswersCount = 0; 
+
+                updateLearningSectionStates(); // Update UI for current and next sections
+
+                // Unlock next section if exists
+                if (sectionIndex < sectionOrder.length - 1) {
+                    currentLearningSectionId = sectionOrder[sectionIndex + 1];
+                    console.log(`Next section to unlock: ${currentLearningSectionId}`);
+                    updateLearningSectionStates(); // Re-run to unlock the next one
+                    // Open the newly unlocked section's details
+                    const nextSectionDetails = document.querySelector(`#${currentLearningSectionId} details`);
+                    if (nextSectionDetails) nextSectionDetails.open = true;
+                } else {
+                    console.log("All sections completed. Final quiz should be active.");
+                }
+            }
+
+            function startFinalQuiz() {
+                console.log("Starting final quiz.");
+                currentActiveQuizType = 'final-quiz'; 
+                currentQuizQuestionIndex = 0;
+                miniQuizCorrectAnswersCount = 0; 
+
+                finalQuizIntro.classList.add('hidden');
+                startFinalQuizBtn.classList.add('hidden');
+                quizContainer.classList.remove('hidden');
+
+                loadQuizQuestion(allQuizQuestions["final-quiz"], 'quiz-container'); 
+            }
+
+
+            // --- Event Listeners ---
+
+            // Initial setup for learning sections
+            updateLearningSectionStates();
+
+            // Start mini-quiz for the first section on load
+            if (currentLearningSectionId === 'introduction') {
+                startMiniQuiz('introduction');
+            }
+            
+            // Attach listeners to "Valider la Section" buttons
+            document.querySelectorAll('.validate-section-btn').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    validateSection(e.target.dataset.section);
+                });
+            });
+
+            // Attach listener for the final quiz start button
+            startFinalQuizBtn.addEventListener('click', startFinalQuiz);
+
+        });
+    </script>
+</body>
+</html>
